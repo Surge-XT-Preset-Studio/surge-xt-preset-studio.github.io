@@ -2,6 +2,8 @@
 PREVIEW_IMPL.md
 IMPLEMENTATION_CHECKLIST.md
 node_modules/
+public/
+.cache/
 .DS_Store
 
 # Large generated Surge preview assets (build with scripts/build-preview.sh)

@@ -16,6 +16,10 @@ python3 -m http.server 8080
 
 Open **http://localhost:8080**. For a deployed site, use HTTPS.
 
+## Static deployment
+
+GitHub Actions and GitLab CI configurations are included to build the Surge preview assets and deploy the static site to **GitHub Pages** or **GitLab Pages**. See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for setup, artifact contents, and runtime requirements.
+
 ## Generate a preset
 
 1. Open **Settings** and paste your own [OpenRouter API key](https://openrouter.ai/keys). It is saved on this device by default; use the tab-only option or **Clear saved key** if preferred.
