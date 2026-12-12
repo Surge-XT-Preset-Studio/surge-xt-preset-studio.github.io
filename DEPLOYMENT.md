@@ -22,7 +22,7 @@ The Pages artifact contains only:
 - `index.html` and `styles.css`
 - `js/`
 - `wasm/` (all four generated preview assets)
-- `README.md`, `PREVIEW_SETUP.md`, `DEPLOYMENT.md`, `IMPLEMENTATION_CHECKLIST.md`, and `THIRD_PARTY_NOTICES.md`
+- `README.md`, `PREVIEW_SETUP.md`, `DEPLOYMENT.md`, and `THIRD_PARTY_NOTICES.md`
 - `SURGE_XT_LICENSE.txt`
 - `site-manifest.json` with application/Surge commits, Emscripten version, and build time
 - `.nojekyll`

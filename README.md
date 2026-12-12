@@ -170,7 +170,7 @@ Browser verification performed for this implementation:
 
 `tests/mobile-harness.html` provides a same-origin 390 × 844 iframe for manually checking the mobile layout while the local server is running.
 
-For a durable implementation plan and remaining external verification notes, see **[IMPLEMENTATION_CHECKLIST.md](./IMPLEMENTATION_CHECKLIST.md)**.
+The implementation checklist used during development is intentionally excluded from the production artifact.
 
 ## Project layout
 

@@ -24,10 +24,23 @@ npm run test:native
 
 rm -rf -- "${PUBLISH_DIR}"
 mkdir -p -- "${PUBLISH_DIR}"
-cp -- "${PROJECT_ROOT}/index.html" "${PROJECT_ROOT}/styles.css" \
-  "${PROJECT_ROOT}/README.md" "${PROJECT_ROOT}/PREVIEW_SETUP.md" \
-  "${PROJECT_ROOT}/DEPLOYMENT.md" "${PROJECT_ROOT}/IMPLEMENTATION_CHECKLIST.md" \
-  "${PROJECT_ROOT}/THIRD_PARTY_NOTICES.md" "${PUBLISH_DIR}/"
+# Copy only required files that are present in source control. Do not add
+# gitignored planning documents such as IMPLEMENTATION_CHECKLIST.md here.
+REQUIRED_SITE_FILES=(
+  index.html
+  styles.css
+  README.md
+  PREVIEW_SETUP.md
+  DEPLOYMENT.md
+  THIRD_PARTY_NOTICES.md
+)
+for required_file in "${REQUIRED_SITE_FILES[@]}"; do
+  if [[ ! -f "${PROJECT_ROOT}/${required_file}" ]]; then
+    echo "error: required production file is missing: ${PROJECT_ROOT}/${required_file}" >&2
+    exit 1
+  fi
+  cp -- "${PROJECT_ROOT}/${required_file}" "${PUBLISH_DIR}/"
+done
 cp -R -- "${PROJECT_ROOT}/js" "${PROJECT_ROOT}/wasm" "${PUBLISH_DIR}/"
 
 # GitLab is the default source link; GitHub Actions supplies its repository URL.
