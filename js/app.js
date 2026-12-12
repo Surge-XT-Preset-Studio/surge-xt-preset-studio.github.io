@@ -359,17 +359,17 @@ function drawPresetSignature(preset) {
   };
 
   context.clearRect(0, 0, width, height);
-  context.strokeStyle = "rgba(199,242,119,.045)";
+  context.strokeStyle = "rgba(243,139,191,.045)";
   context.lineWidth = 1;
   for (let x = 0; x < width; x += width / 16) {
     context.beginPath(); context.moveTo(x, 0); context.lineTo(x, height); context.stroke();
   }
 
   const gradient = context.createLinearGradient(0, 0, width, 0);
-  gradient.addColorStop(0, "rgba(199,242,119,.12)");
-  gradient.addColorStop(.18, "rgba(199,242,119,.85)");
-  gradient.addColorStop(.75, "rgba(199,242,119,.65)");
-  gradient.addColorStop(1, "rgba(199,242,119,.08)");
+  gradient.addColorStop(0, "rgba(243,139,191,.12)");
+  gradient.addColorStop(.18, "rgba(243,139,191,.85)");
+  gradient.addColorStop(.75, "rgba(243,139,191,.65)");
+  gradient.addColorStop(1, "rgba(243,139,191,.08)");
   context.strokeStyle = gradient;
   context.lineWidth = Math.max(1, ratio * 0.85);
   context.beginPath();
