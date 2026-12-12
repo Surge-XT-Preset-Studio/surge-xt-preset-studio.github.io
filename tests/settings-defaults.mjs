@@ -15,8 +15,11 @@ assert.equal(await page.locator('#current-model').textContent(), defaultModel);
 assert.doesNotMatch(await page.locator('.site-footer').textContent(), /Preview setup/);
 assert.match(await page.locator('.site-footer').textContent(), /Get Surge XT/);
 assert.equal(await page.locator('.site-footer a[href="./PREVIEW_SETUP.md"]').count(), 0);
+assert.equal(await page.locator('#source-code-link').getAttribute('href'), 'https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io');
 
 await page.click('#settings-button');
+assert.equal(await page.locator('#settings-dialog .privacy-note').count(), 0);
+assert.doesNotMatch(await page.locator('#settings-dialog').textContent(), /The preview engine is a separate, large download/);
 await page.fill('#api-key-input', 'sk-or-v1-defaults-test');
 await page.fill('#model-input', 'test/custom-model');
 await page.locator('#auto-preview-input').check();

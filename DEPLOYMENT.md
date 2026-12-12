@@ -46,7 +46,7 @@ The workflow has two jobs:
 
 It runs automatically on `main` and manually with **Run workflow**. The job has the minimum required `pages: write` and `id-token: write` deployment permissions. If your repository uses a protected `github-pages` environment, approve the deployment when prompted.
 
-A `.nojekyll` file is included, so Jekyll processing is not required.
+A `.nojekyll` file is included, so Jekyll processing is not required. The workflow also sets `SOURCE_CODE_URL` so the footer's **Source Code** link points to the GitHub repository; GitLab deployments use the default GitLab repository link.
 
 ## GitLab Pages
 

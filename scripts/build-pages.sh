@@ -29,6 +29,23 @@ cp -- "${PROJECT_ROOT}/index.html" "${PROJECT_ROOT}/styles.css" \
   "${PROJECT_ROOT}/DEPLOYMENT.md" "${PROJECT_ROOT}/IMPLEMENTATION_CHECKLIST.md" \
   "${PROJECT_ROOT}/THIRD_PARTY_NOTICES.md" "${PUBLISH_DIR}/"
 cp -R -- "${PROJECT_ROOT}/js" "${PROJECT_ROOT}/wasm" "${PUBLISH_DIR}/"
+
+# GitLab is the default source link; GitHub Actions supplies its repository URL.
+SOURCE_CODE_URL="${SOURCE_CODE_URL:-https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io}"
+if [[ "${SOURCE_CODE_URL}" != https://* ]]; then
+  echo "error: SOURCE_CODE_URL must be an HTTPS URL." >&2
+  exit 1
+fi
+SOURCE_CODE_URL="${SOURCE_CODE_URL}" node - "${PUBLISH_DIR}" <<'JS'
+const fs = require('node:fs');
+const path = require('node:path');
+const file = path.join(process.argv[2], 'index.html');
+const gitlab = 'https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io';
+const html = fs.readFileSync(file, 'utf8');
+if (!html.includes(gitlab)) throw new Error('Default source-code URL was not found in index.html');
+fs.writeFileSync(file, html.replace(gitlab, process.env.SOURCE_CODE_URL));
+JS
+
 cp -- "${SURGE_SOURCE}/LICENSE" "${PUBLISH_DIR}/SURGE_XT_LICENSE.txt"
 : > "${PUBLISH_DIR}/.nojekyll"
 

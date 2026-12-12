@@ -37,6 +37,7 @@ jobs:
           EMSDK_HOME: ${{ runner.temp }}/emsdk
           SURGE_SOURCE: ${{ runner.temp }}/surge
           PUBLISH_DIR: ${{ github.workspace }}/public
+          SOURCE_CODE_URL: https://github.com/Surge-XT-Preset-Studio/surge-xt-preset-studio.github.io
         run: ./scripts/build-pages.sh
 
       - name: Upload Pages artifact

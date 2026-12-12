@@ -348,10 +348,6 @@ input::placeholder { color: var(--muted-dark); }
 .toggle-row input:checked + i { border-color: var(--accent); background: var(--accent); }
 .toggle-row input:checked + i::after { transform: translateX(15px); background: #2b1023; }
 .toggle-row input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 3px; }
-.privacy-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 17px; padding: 10px 11px; border-radius: 9px; background: rgba(255,255,255,.025); }
-.privacy-note svg { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 1px; color: var(--muted); }
-.privacy-note p { margin: 0; color: var(--muted-dark); font-size: 8px; line-height: 1.65; }
-.privacy-note a { color: var(--muted); }
 .prompt-modal { width: min(740px, calc(100% - 32px)); }
 .prompt-intro { margin: 0 0 17px; color: var(--muted); font-size: 10px; line-height: 1.7; }
 .prompt-modal details { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
