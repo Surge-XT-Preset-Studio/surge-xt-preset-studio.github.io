@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Describe a sound, generate a validated Surge XT preset with AI, audition it with real Surge DSP, and download a native FXP file." />
+    <meta name="theme-color" content="#121510" />
+    <title>Surge XT Preset Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c7f277'/%3E%3Cpath d='M12 33h7l4-14 8 29 7-23 5 8h9' fill='none' stroke='%23121510' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 6 9 6-9 6V6Z"/></symbol>
+      <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 17v3h14v-3"/></symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-11-4 14"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.8-1L20 12M4 12l2.1 5a7 7 0 0 0 11.8-1"/></symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+    </svg>
+
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M6 21h5l3-10 6 21 5-17 4 6h5"/></svg>
+        </span>
+        <span class="brand-type"><strong>surge <span>xt</span></strong><small>PRESET STUDIO</small></span>
+      </a>
+      <nav class="header-actions" aria-label="Application">
+        <span class="local-label"><span class="status-dot"></span> Browser-native</span>
+        <button class="text-button" id="how-button" type="button">How it works</button>
+        <button class="settings-button" id="settings-button" type="button">
+          <svg><use href="#icon-settings"/></svg><span>Settings</span><span class="settings-dot" id="settings-dot" title="API key needed"></span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><span></span> AI SOUND DESIGN · NATIVE FXP EXPORT</p>
+          <h1 id="page-title">Describe the sound.<br /><em>We’ll build the patch.</em></h1>
+        </div>
+        <p class="hero-copy">From a feeling to a playable Surge XT preset. Be specific, follow your ears, and make something that wasn’t there before.</p>
+      </section>
+
+      <div class="workspace">
+        <section class="panel composer-panel" aria-labelledby="brief-heading">
+          <div class="panel-kicker">
+            <span><b>01</b> SOUND BRIEF</span>
+            <div class="example-wrap">
+              <button class="small-button" id="example-button" type="button" aria-expanded="false" aria-controls="example-menu">
+                <svg><use href="#icon-spark"/></svg> Try an example
+              </button>
+              <div class="example-menu" id="example-menu" hidden></div>
+            </div>
+          </div>
+
+          <div class="brief-label-row">
+            <label for="sound-description" id="brief-heading">What do you want to hear?</label>
+            <button class="quiet-button" id="view-prompt-button" type="button">View prompt</button>
+          </div>
+          <div class="textarea-shell">
+            <textarea id="sound-description" rows="7" maxlength="4000" spellcheck="true" placeholder="Ask for exactly what you need—a lead, pad, pluck, bass, keys, guitar, or something in between. Describe the attack, body, texture, movement, stereo feel, effects, and how it should respond when you play…" aria-describedby="brief-hint"></textarea>
+            <div class="textarea-footer">
+              <span id="brief-hint">More detail makes a more intentional patch.</span>
+              <span class="character-count"><span id="character-count">0</span> / 4000</span>
+            </div>
+          </div>
+
+          <fieldset class="category-fieldset">
+            <legend>Instrument family <span>optional</span></legend>
+            <div class="category-chips" id="category-chips">
+              <label><input type="radio" name="category" value="Auto" checked /><span>Auto detect</span></label>
+              <label><input type="radio" name="category" value="Leads" /><span>Lead</span></label>
+              <label><input type="radio" name="category" value="Pads" /><span>Pad</span></label>
+              <label><input type="radio" name="category" value="Plucks" /><span>Pluck</span></label>
+              <label><input type="radio" name="category" value="Basses" /><span>Bass</span></label>
+              <label><input type="radio" name="category" value="Keys" /><span>Keys</span></label>
+              <label><input type="radio" name="category" value="Guitars" /><span>Guitar</span></label>
+              <label><input type="radio" name="category" value="FX" /><span>FX</span></label>
+            </div>
+          </fieldset>
+
+          <div class="generation-options">
+            <label class="select-label" for="character-select">Design character
+              <span class="select-shell"><select id="character-select">
+                <option value="balanced">Balanced</option>
+                <option value="warm">Warm & rounded</option>
+                <option value="bright">Bright & detailed</option>
+                <option value="experimental">Experimental</option>
+              </select></span>
+            </label>
+            <div class="model-hint">Using <button id="current-model-button" type="button" title="Change model"><span id="current-model">anthropic/claude-sonnet-4.5</span></button></div>
+          </div>
+
+          <div class="generate-row">
+            <button class="primary-button generate-button" id="generate-button" type="button">
+              <span class="button-label"><svg><use href="#icon-spark"/></svg> Generate preset</span>
+              <svg class="arrow-icon"><use href="#icon-arrow"/></svg>
+            </button>
+            <button class="secondary-button cancel-button" id="cancel-button" type="button" hidden>Cancel</button>
+            <p class="shortcut-hint"><kbd>⌘</kbd><span>+</span><kbd>↵</kbd><span class="shortcut-text">to generate</span></p>
+          </div>
+          <p class="key-reminder" id="key-reminder"><svg><use href="#icon-info"/></svg> Your OpenRouter key is required. <button id="add-key-button" type="button">Add it in Settings</button>.</p>
+
+          <div class="generation-progress" id="generation-progress" role="status" aria-live="polite" hidden>
+            <div class="progress-heading"><span class="spinner"></span><div><strong id="progress-title">Creating your preset</strong><small id="progress-subtitle">This usually takes a few seconds.</small></div></div>
+            <ol class="progress-steps">
+              <li data-step="request"><span></span><div><strong>Shape the brief</strong><small>Ask the model for a coherent patch</small></div></li>
+              <li data-step="validate"><span></span><div><strong>Validate every edit</strong><small>Check names, values, and modulation</small></div></li>
+              <li data-step="package"><span></span><div><strong>Package native FXP</strong><small>Verify the Surge binary container</small></div></li>
+            </ol>
+          </div>
+          <div class="error-banner" id="generation-error" role="alert" hidden>
+            <span class="error-icon">!</span><div class="error-content"><strong id="generation-error-title">That patch didn’t come through</strong><p id="generation-error-message"></p><ul id="generation-error-details" hidden></ul>
+              <div class="repair-actions" id="repair-actions" hidden>
+                <p class="repair-intro">Send the offending response and exact validator feedback back to the model:</p>
+                <div class="repair-buttons">
+                  <button class="repair-button primary-repair" type="button" data-repair-mode="repair"><svg><use href="#icon-spark"/></svg><span>Repair with AI</span></button>
+                  <button class="repair-button" type="button" data-repair-mode="remove">Drop invalid edits</button>
+                  <button class="repair-button" type="button" data-repair-mode="simplify">Simplify & repair</button>
+                </div>
+                <div class="repair-footer"><span id="repair-model-note"></span><button class="quiet-button" id="view-repair-prompt" type="button">Review correction</button></div>
+              </div>
+            </div>
+            <button type="button" id="dismiss-error" aria-label="Dismiss error"><svg><use href="#icon-close"/></svg></button>
+          </div>
+        </section>
+
+        <aside class="panel preset-panel" aria-labelledby="preset-panel-heading">
+          <div class="panel-kicker">
+            <span><b>02</b> YOUR PRESET</span>
+            <span class="preset-status" id="preset-status"><span></span> Waiting</span>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-visual" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+              <div class="empty-core"><svg viewBox="0 0 90 60"><path d="M2 31h9l5-13 7 27 8-39 8 47 8-35 8 24 7-15 7 4h17"/></svg></div>
+              <span class="floating-dot dot-one"></span><span class="floating-dot dot-two"></span><span class="floating-dot dot-three"></span>
+            </div>
+            <h2 id="preset-panel-heading">A blank canvas,<br />for now.</h2>
+            <p>Your generated preset will appear here, ready to audition and take into your next track.</p>
+            <ul class="empty-features">
+              <li><svg><use href="#icon-check"/></svg> Complete, validated Surge XT patch</li>
+              <li><svg><use href="#icon-check"/></svg> Real DSP preview with built-in MIDI clips</li>
+              <li><svg><use href="#icon-check"/></svg> Direct .fxp download—no account needed</li>
+            </ul>
+          </div>
+
+          <div class="generated-state" id="generated-state" hidden>
+            <div class="preset-heading">
+              <div><span class="preset-category" id="preset-category">LEADS</span><h2 id="preset-name">Preset name</h2></div>
+              <span class="validated-badge" title="XML structure and FXP binary validated"><svg><use href="#icon-check"/></svg> Valid FXP</span>
+            </div>
+            <p class="preset-comment" id="preset-comment"></p>
+
+            <div class="preset-signature" aria-hidden="true">
+              <canvas id="signature-canvas" width="800" height="180"></canvas>
+              <span class="signature-label">PATCH SIGNATURE</span>
+              <span class="signature-number" id="signature-number">001</span>
+            </div>
+
+            <section class="preview-console" aria-label="Audio preview">
+              <div class="preview-heading"><span>AUDITION IN SURGE XT</span><span class="engine-status" id="engine-status"><i></i> DSP standby</span></div>
+              <div class="transport">
+                <button class="play-button" id="play-button" type="button" aria-label="Play preset preview"><svg><use href="#icon-play"/></svg><span class="play-spinner spinner"></span></button>
+                <div class="transport-info"><strong id="play-label">Play preview</strong><span><span id="preview-current-time">0:00</span><i>/</i><span id="preview-duration">0:08</span></span></div>
+                <label class="pattern-select-label"><span class="sr-only">Preview MIDI pattern</span><select id="pattern-select" aria-label="Preview MIDI pattern"></select></label>
+              </div>
+              <div class="preview-progress-track" aria-hidden="true"><span id="preview-progress-bar"></span></div>
+              <p class="preview-note" id="preview-note">Uses the actual Surge XT engine. Audio starts after the Wasm preview engine loads.</p>
+            </section>
+
+            <div class="export-actions">
+              <button class="primary-button download-button" id="download-button" type="button"><svg><use href="#icon-download"/></svg><span>Download .fxp</span><small id="download-size"></small></button>
+              <button class="icon-button" id="download-xml-button" type="button" aria-label="Download patch XML" title="Download patch XML"><svg><use href="#icon-code"/></svg></button>
+            </div>
+
+            <details class="patch-details">
+              <summary><span>Inside this patch</span><small id="parameter-edit-count">0 edits</small></summary>
+              <div class="patch-details-content">
+                <dl class="patch-facts">
+                  <div><dt>Format</dt><dd>Surge XT · revision 22</dd></div>
+                  <div><dt>Oscillators</dt><dd id="fact-oscillators">—</dd></div>
+                  <div><dt>Play mode</dt><dd id="fact-play-mode">—</dd></div>
+                  <div><dt>Effects</dt><dd id="fact-effects">—</dd></div>
+                  <div><dt>Modulation</dt><dd id="fact-modulation">—</dd></div>
+                  <div><dt>Model</dt><dd id="fact-model">—</dd></div>
+                </dl>
+                <div class="parameter-list-heading">AI parameter edits</div>
+                <ul class="parameter-list" id="parameter-list"></ul>
+              </div>
+            </details>
+            <button class="start-over-button" id="start-over-button" type="button">Clear preset & start another <svg><use href="#icon-arrow"/></svg></button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="workflow" aria-label="From description to preset">
+        <div><span>01</span><p><strong>Tell the story</strong>Instrument, texture, envelope, movement—the details matter.</p></div>
+        <i></i>
+        <div><span>02</span><p><strong>Follow your ears</strong>Audition the real patch with a fitting MIDI phrase.</p></div>
+        <i></i>
+        <div><span>03</span><p><strong>Make it yours</strong>Download the native FXP and keep creating in Surge XT.</p></div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Made for the open-source Surge XT synthesizer.<span>Not affiliated with the Surge Synth Team.</span></p>
+        <div><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noreferrer">Get Surge XT <span>↗</span></a></div>
+      </footer>
+    </main>
+
+    <dialog class="modal settings-modal" id="settings-dialog" aria-labelledby="settings-title">
+      <form id="settings-form">
+        <div class="modal-header"><div><span class="modal-eyebrow">YOUR WORKSPACE</span><h2 id="settings-title">Connection & playback</h2></div><button class="modal-close" type="button" data-close-dialog aria-label="Close settings"><svg><use href="#icon-close"/></svg></button></div>
+        <div class="modal-body">
+          <section class="settings-section">
+            <div class="settings-section-title"><span>01</span><div><h3>OpenRouter</h3><p>Your browser talks directly to OpenRouter. There is no app server.</p></div></div>
+            <label class="field-label" for="api-key-input">API key</label>
+            <div class="password-shell"><input id="api-key-input" type="password" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false" /><button id="toggle-key-visibility" type="button" aria-label="Show API key"><svg><use href="#icon-eye"/></svg></button></div>
+            <p class="field-help">Saved in this browser's local storage by default. <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">Create a key ↗</a></p>
+            <div class="key-storage-row">
+              <label class="toggle-row key-storage-toggle"><span><strong>Save API key on this device</strong><small>Turn off to keep it for this tab only</small></span><input id="remember-key-input" type="checkbox" checked /><i aria-hidden="true"></i></label>
+              <button class="quiet-button" id="clear-key-button" type="button">Clear saved key</button>
+            </div>
+            <p class="field-help storage-warning">Stored unencrypted in this browser profile. Avoid saving on shared devices.</p>
+            <div class="model-label-row"><label class="field-label" for="model-input">Model ID</label><div class="model-actions"><button class="quiet-button" id="default-model-button" type="button">Use default</button><button class="quiet-button" id="refresh-models-button" type="button"><svg><use href="#icon-refresh"/></svg> Refresh list</button></div></div>
+            <input id="model-input" type="text" list="model-options" placeholder="provider/model-name" autocomplete="off" spellcheck="false" required />
+            <datalist id="model-options"></datalist>
+            <p class="field-help" id="model-help">Choose a suggestion or enter any text-capable OpenRouter model.</p>
+          </section>
+          <section class="settings-section playback-settings">
+            <div class="settings-section-title"><span>02</span><div><h3>Preview</h3><p>Bit-accurate playback using Surge XT compiled to WebAssembly.</p></div></div>
+            <label class="toggle-row"><span><strong>Auto-preview after generation</strong><small>Load the DSP engine and play as soon as a patch is ready</small></span><input id="auto-preview-input" type="checkbox" /><i aria-hidden="true"></i></label>
+            <div class="privacy-note"><svg><use href="#icon-info"/></svg><p>The preview engine is a separate, large download. If its Wasm assets are not installed, generation and FXP export still work. <a href="./PREVIEW_SETUP.md" target="_blank" rel="noreferrer">Setup guide</a></p></div>
+          </section>
+          <section class="settings-section reset-section">
+            <div class="settings-section-title"><span>03</span><div><h3>Workspace data</h3><p>Remove the saved API key, model, and preferences from this browser.</p></div></div>
+            <button class="danger-button" id="clear-settings-button" type="button">Clear all settings</button>
+          </section>
+        </div>
+        <div class="modal-footer"><span id="settings-save-note">API key and preferences are saved on this device.</span><button class="primary-button" type="submit">Save settings <svg><use href="#icon-check"/></svg></button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal prompt-modal" id="prompt-dialog" aria-labelledby="prompt-title">
+      <div class="modal-header"><div><span class="modal-eyebrow">UNDER THE HOOD</span><h2 id="prompt-title">Your prompt, packaged</h2></div><button class="modal-close" type="button" data-close-dialog aria-label="Close prompt"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body"><p class="prompt-intro">The app combines your brief with Surge-specific synthesis rules and a constrained JSON schema. Nothing is sent until you press Generate.</p><details><summary>System instructions <span>Surge XT sound-design guide</span></summary><pre id="system-prompt-preview"></pre></details><details open><summary>Your message <span>Creative brief</span></summary><pre id="user-prompt-preview"></pre></details></div>
+      <div class="modal-footer"><span>No hidden account, tracking pixel, or server proxy.</span><button class="secondary-button" type="button" data-close-dialog>Done</button></div>
+    </dialog>
+
+    <dialog class="modal how-modal" id="how-dialog" aria-labelledby="how-title">
+      <div class="modal-header"><div><span class="modal-eyebrow">THE SHORT VERSION</span><h2 id="how-title">Words in. Sound out.</h2></div><button class="modal-close" type="button" data-close-dialog aria-label="Close guide"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body how-content">
+        <div><span>01</span><section><h3>Describe one sound</h3><p>Name the instrument and tell us how it should feel. Attack, decay, brightness, movement, space, and playing response all help the model make better choices.</p></section></div>
+        <div><span>02</span><section><h3>Bring your own model</h3><p>Your description and our Surge XT guide go directly from your browser to the OpenRouter model you choose. Your API key is saved in this browser's local storage by default, with a tab-only option in Settings.</p></section></div>
+        <div><span>03</span><section><h3>Validate, listen, export</h3><p>We apply constrained AI edits to a complete factory Init Saw patch, verify every value, and build the same FXP container Surge XT exports. Preview uses the actual Surge DSP when the optional Wasm engine is installed.</p></section></div>
+        <aside><strong>A useful brief sounds like this</strong><p>“A soft mono lead with a rounded saw core, quick attack, gentle vibrato after a short delay, fingered glide, and a dark dotted echo. Keep the highs smooth.”</p></aside>
+      </div>
+      <div class="modal-footer"><span>Native Surge XT streaming revision 22</span><button class="primary-button" type="button" data-close-dialog>Let’s make a sound <svg><use href="#icon-arrow"/></svg></button></div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 92cb231..18478a7 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -36,7 +36,7 @@ endif()
+ # }}}
+ 
+ # Fail on 32 bit except on windows {{{
+-if (${CMAKE_SIZEOF_VOID_P} EQUAL 4)
++if (${CMAKE_SIZEOF_VOID_P} EQUAL 4 AND NOT EMSCRIPTEN)
+   if (WIN32)
+     message(STATUS "Windows 32 bit build is lightly tested")
+   else()
+@@ -204,6 +204,12 @@ endif()
+ add_subdirectory(resources)
+ add_subdirectory(src)
+ 
++# Optional headless AudioWorklet bridge. Kept out of native Surge builds.
++if(EMSCRIPTEN AND SURGE_WASM_BRIDGE_DIR)
++  message(STATUS "Including Surge Wasm AudioWorklet bridge from ${SURGE_WASM_BRIDGE_DIR}")
++  add_subdirectory("${SURGE_WASM_BRIDGE_DIR}" "${CMAKE_BINARY_DIR}/surge-wasm-bridge")
++endif()
++
+ # CI Pipeline {{{
+ include(cmake/stage-extra-content.cmake)
+ 
+diff --git a/src/common/CMakeLists.txt b/src/common/CMakeLists.txt
+index 327e74e..1b1fb35 100644
+--- a/src/common/CMakeLists.txt
++++ b/src/common/CMakeLists.txt
+@@ -317,7 +317,7 @@ elseif(UNIX)
+   else()
+     target_link_libraries(${PROJECT_NAME} PRIVATE
+       pthread
+-      -Wl,--no-undefined
++      $<$<NOT:$<BOOL:${EMSCRIPTEN}>>:-Wl,--no-undefined>
+     )
+   endif()
+ 
+diff --git a/src/common/DebugHelpers.cpp b/src/common/DebugHelpers.cpp
+index 0f1ee28..6e6d836 100644
+--- a/src/common/DebugHelpers.cpp
++++ b/src/common/DebugHelpers.cpp
+@@ -25,7 +25,7 @@
+ #include "windows.h"
+ #endif
+ 
+-#if MAC || LINUX
++#if (MAC || LINUX) && !defined(__EMSCRIPTEN__)
+ #include <execinfo.h>
+ #include <stdio.h>
+ #include <cstdlib>
+@@ -85,7 +85,7 @@ bool Surge::Debug::toggleConsole()
+ 
+ void Surge::Debug::stackTraceToStdout(int depth)
+ {
+-#if MAC || LINUX
++#if (MAC || LINUX) && !defined(__EMSCRIPTEN__)
+     void *callstack[128];
+     int i, frames = backtrace(callstack, 128);
+     char **strs = backtrace_symbols(callstack, frames);

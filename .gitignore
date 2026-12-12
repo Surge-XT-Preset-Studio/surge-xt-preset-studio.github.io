@@ -1,0 +1,12 @@
+.examples
+PREVIEW_IMPL.md
+IMPLEMENTATION_CHECKLIST.md
+node_modules/
+.DS_Store
+
+# Large generated Surge preview assets (build with scripts/build-preview.sh)
+wasm/surge.js
+wasm/surge.wasm
+wasm/surge.data
+wasm/surge-worklet.js
+wasm/.preview-build.*

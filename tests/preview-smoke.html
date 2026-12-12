@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Surge Wasm real-audio smoke test</title>
+    <style>
+      body { max-width: 760px; margin: 40px auto; padding: 0 20px; background: #121510; color: #edf2e6; font: 14px/1.6 system-ui, sans-serif; }
+      h1 { font-size: 26px; } button, select { margin: 4px 4px 4px 0; padding: 10px 14px; border: 1px solid #48543d; border-radius: 8px; background: #c7f277; color: #17200e; font-weight: 600; }
+      select { background: #20251e; color: #edf2e6; } button:disabled { opacity: .5; }
+      #status { padding: 14px; border: 1px solid #3a4432; border-radius: 10px; background: #1b2018; white-space: pre-wrap; }
+      #metrics { font: 13px monospace; color: #c7f277; } #log { max-height: 260px; overflow: auto; color: #a9b39d; font: 11px monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>Surge Wasm real-audio smoke test</h1>
+    <p>This bypasses OpenRouter. It builds a simple native FXP locally, loads the real compiled Surge engine, and measures output while audio plays.</p>
+    <div>
+      <button id="load">Load generated FXP</button>
+      <select id="pattern" aria-label="Preview pattern"></select>
+      <button id="play" disabled>Play</button>
+      <button id="stop" disabled>Stop</button>
+      <button id="hot-swap" disabled>Hot-swap patch</button>
+    </div>
+    <p id="status">Idle. Click “Load generated FXP” to begin.</p>
+    <p id="metrics">RMS: — · Peak: — · Frames measured: 0</p>
+    <pre id="log"></pre>
+    <script type="module">
+      import { buildPresetXml } from "../js/preset.js";
+      import { packSurgeFxp } from "../js/fxp.js";
+      import { SurgePreviewEngine } from "../js/preview-engine.js";
+      import { PREVIEW_PATTERNS } from "../js/preview-patterns.js";
+
+      const engine = new SurgePreviewEngine({ assetBase: "../wasm/", workletUrl: "../wasm/surge-worklet.js" });
+      const smoke = window.previewSmoke = {
+        engine,
+        events: [],
+        framesMeasured: 0,
+        maxPeak: 0,
+        maxRms: 0,
+        lastError: null,
+        fxp: null,
+      };
+      let analyser = null;
+      let meterRunning = false;
+      const status = document.querySelector("#status");
+      const log = document.querySelector("#log");
+      const metrics = document.querySelector("#metrics");
+      const pattern = document.querySelector("#pattern");
+      for (const item of PREVIEW_PATTERNS) {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name;
+        pattern.appendChild(option);
+      }
+      const write = (text) => {
+        status.textContent = text;
+        log.textContent += `${new Date().toISOString()} ${text}\n`;
+        log.scrollTop = log.scrollHeight;
+      };
+      engine.addEventListener("statechange", (event) => {
+        smoke.events.push({ type: "state", ...event.detail });
+        write(`Engine: ${event.detail.state} — ${event.detail.message}`);
+      });
+      engine.addEventListener("patchload", () => smoke.events.push({ type: "patchload", success: true }));
+
+      const makePatch = (variant = 0) => {
+        const preset = buildPresetXml({
+          name: `Wasm Smoke Saw ${variant + 1}`,
+          category: "Leads",
+          comment: "Local non-API audio verification patch.",
+          previewPattern: "lead",
+          parameters: [
+            { name: "volume", value: -9 },
+            { name: "a_polymode", value: 0 },
+            { name: "a_osc1_type", value: 0 },
+            { name: "a_osc1_param0", value: variant ? 0.45 : 0 },
+            { name: "a_level_o1", value: 0.8 },
+            { name: "a_mute_o1", value: 0 },
+            { name: "a_filter1_type", value: 1 },
+            { name: "a_filter1_cutoff", value: variant ? 28 : 48 },
+            { name: "a_filter1_resonance", value: 0.15 },
+            { name: "a_env1_attack", value: -8 },
+            { name: "a_env1_decay", value: -1 },
+            { name: "a_env1_sustain", value: 0.8 },
+            { name: "a_env1_release", value: -3 },
+          ],
+        });
+        return packSurgeFxp(preset.name, preset.xml);
+      };
+      smoke.makePatch = makePatch;
+
+      const measure = () => {
+        if (!meterRunning || !analyser) return;
+        const data = new Float32Array(analyser.fftSize);
+        analyser.getFloatTimeDomainData(data);
+        let sum = 0;
+        let peak = 0;
+        for (const value of data) {
+          sum += value * value;
+          peak = Math.max(peak, Math.abs(value));
+        }
+        const rms = Math.sqrt(sum / data.length);
+        smoke.framesMeasured += 1;
+        smoke.maxPeak = Math.max(smoke.maxPeak, peak);
+        smoke.maxRms = Math.max(smoke.maxRms, rms);
+        metrics.textContent = `RMS: ${rms.toFixed(6)} · Peak: ${peak.toFixed(6)} · Frames measured: ${smoke.framesMeasured}`;
+        requestAnimationFrame(measure);
+      };
+
+      document.querySelector("#load").addEventListener("click", async () => {
+        try {
+          write("Building FXP and initializing Surge…");
+          smoke.fxp = makePatch();
+          await engine.loadPatch(smoke.fxp);
+          if (!analyser) {
+            analyser = engine._context.createAnalyser();
+            analyser.fftSize = 2048;
+            engine._node.connect(analyser);
+          }
+          meterRunning = true;
+          measure();
+          document.querySelector("#play").disabled = false;
+          document.querySelector("#stop").disabled = false;
+          document.querySelector("#hot-swap").disabled = false;
+          write(`Patch accepted: ${smoke.fxp.byteLength} bytes. Ready to play.`);
+        } catch (error) {
+          smoke.lastError = error.message;
+          write(`LOAD FAILED: ${error.stack || error.message}`);
+        }
+      });
+      document.querySelector("#play").addEventListener("click", async () => {
+        try { await engine.play(pattern.value); }
+        catch (error) { smoke.lastError = error.message; write(`PLAY FAILED: ${error.stack || error.message}`); }
+      });
+      document.querySelector("#stop").addEventListener("click", () => engine.stop());
+      document.querySelector("#hot-swap").addEventListener("click", async () => {
+        try {
+          smoke.fxp = makePatch(1);
+          await engine.loadPatch(smoke.fxp);
+          write(`Hot-swap accepted while engine state is ${engine.state}.`);
+        } catch (error) { smoke.lastError = error.message; write(`HOT-SWAP FAILED: ${error.stack || error.message}`); }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "surge-xt-preset-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free AI sound design and native FXP export for Surge XT",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js",
+    "test:native": "node tests/native-smoke.cjs",
+    "test:browser": "node tests/browser-preview.mjs && node tests/app-preview.mjs && node tests/repair-flow.mjs && node tests/settings-storage.mjs && node tests/settings-defaults.mjs",
+    "check": "node --check js/app.js && node --check js/preset.js && node --check js/fxp.js && node --check js/openrouter.js && node --check js/preview-engine.js && node --check js/surge-worklet.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
