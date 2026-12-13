@@ -12,6 +12,7 @@ import { packSurgeFxp, parseSurgeFxp, formatBytes } from "./fxp.js";
 import { SurgePreviewEngine } from "./preview-engine.js";
 import { PREVIEW_PATTERNS, getPreviewPattern } from "./preview-patterns.js";
 import { buildRepairPrompt, canRepairCandidate, MAX_REPAIR_ATTEMPTS, REPAIR_MODES } from "./repair.js";
+import { createLibrary } from "./library.js";
 
 const $ = (selector) => document.querySelector(selector);
 const STORAGE_KEY = "surge-preset-studio.preferences.v1";
@@ -48,9 +49,21 @@ const state = {
   resumeAfterSettings: false,
   previewRequest: 0,
   previewPattern: "chords",
+  libraryTab: "briefs",
+  saveMode: null,
 };
 
 const previewEngine = new SurgePreviewEngine();
+const library = createLibrary({
+  state,
+  showDialog,
+  closeDialog,
+  toast,
+  hideGenerationError,
+  showPreset,
+  stopPreview: () => previewEngine.stop(),
+  downloadFile,
+});
 
 function savePreferences() {
   try {
@@ -136,7 +149,7 @@ function updateSettingsStorageNote() {
 }
 
 function clearAllSettings() {
-  const confirmed = window.confirm("Clear the saved API key, model, and preferences? Your current preset and description will be kept, but this settings reset cannot be undone.");
+  const confirmed = window.confirm("Clear the saved API key, model, preferences, Saved Sound Briefs, and Saved Presets? Your current preset and description will be kept, but this settings reset cannot be undone.");
   if (!confirmed) return;
 
   state.clearingSettings = true;
@@ -152,6 +165,7 @@ function clearAllSettings() {
   } catch {
     // In-memory defaults still apply if browser storage is unavailable.
   }
+  library.clearSavedItems();
   updateCredentialUi();
   closeDialog($("#settings-dialog"));
   toast("All settings and saved data cleared. Defaults restored.");

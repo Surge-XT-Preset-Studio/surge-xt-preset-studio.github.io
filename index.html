@@ -26,6 +26,9 @@
       <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
       <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.8-1L20 12M4 12l2.1 5a7 7 0 0 0 11.8-1"/></symbol>
       <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+      <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4V4Z"/></symbol>
+      <symbol id="icon-library" viewBox="0 0 24 24"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5h4v14h-4z"/></symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></symbol>
     </svg>
 
     <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -60,11 +63,14 @@
         <section class="panel composer-panel" aria-labelledby="brief-heading">
           <div class="panel-kicker">
             <span><b>01</b> SOUND BRIEF</span>
-            <div class="example-wrap">
-              <button class="small-button" id="example-button" type="button" aria-expanded="false" aria-controls="example-menu">
-                <svg><use href="#icon-spark"/></svg> Try an example
-              </button>
-              <div class="example-menu" id="example-menu" hidden></div>
+            <div class="brief-actions">
+              <button class="small-button" id="brief-library-button" type="button"><svg><use href="#icon-library"/></svg> Library</button>
+              <div class="example-wrap">
+                <button class="small-button" id="example-button" type="button" aria-expanded="false" aria-controls="example-menu">
+                  <svg><use href="#icon-spark"/></svg> Examples
+                </button>
+                <div class="example-menu" id="example-menu" hidden></div>
+              </div>
             </div>
           </div>
 
@@ -110,6 +116,7 @@
               <span class="button-label"><svg><use href="#icon-spark"/></svg> Generate preset</span>
               <svg class="arrow-icon"><use href="#icon-arrow"/></svg>
             </button>
+            <button class="icon-button save-brief-icon" id="save-brief-button" type="button" aria-label="Save sound brief to this browser" title="Save sound brief to this browser"><svg><use href="#icon-bookmark"/></svg></button>
             <button class="secondary-button cancel-button" id="cancel-button" type="button" hidden>Cancel</button>
             <p class="shortcut-hint"><kbd>⌘</kbd><span>+</span><kbd>↵</kbd><span class="shortcut-text">to generate</span></p>
           </div>
@@ -142,7 +149,7 @@
         <aside class="panel preset-panel" aria-labelledby="preset-panel-heading">
           <div class="panel-kicker">
             <span><b>02</b> YOUR PRESET</span>
-            <span class="preset-status" id="preset-status"><span></span> Waiting</span>
+            <div class="preset-actions"><button class="small-button" id="preset-library-button" type="button"><svg><use href="#icon-library"/></svg> Library</button><span class="preset-status" id="preset-status"><span></span> Waiting</span></div>
           </div>
 
           <div class="empty-state" id="empty-state">
@@ -186,6 +193,7 @@
 
             <div class="export-actions">
               <button class="primary-button download-button" id="download-button" type="button"><svg><use href="#icon-download"/></svg><span>Download .fxp</span><small id="download-size"></small></button>
+              <button class="icon-button" id="save-preset-button" type="button" aria-label="Save preset to this browser" title="Save preset to this browser"><svg><use href="#icon-bookmark"/></svg></button>
               <button class="icon-button" id="download-xml-button" type="button" aria-label="Download patch XML" title="Download patch XML"><svg><use href="#icon-code"/></svg></button>
             </div>
 
@@ -223,6 +231,35 @@
       </footer>
     </main>
 
+    <dialog class="modal save-item-modal" id="save-item-dialog" aria-labelledby="save-item-title">
+      <form id="save-item-form">
+        <div class="modal-header"><div><span class="modal-eyebrow">SAVE TO THIS BROWSER</span><h2 id="save-item-title">Save sound brief</h2></div><button class="modal-close" type="button" data-close-dialog aria-label="Close save dialog"><svg><use href="#icon-close"/></svg></button></div>
+        <div class="modal-body">
+          <p class="save-item-context" id="save-item-context">Keep these settings together so you can reuse them later.</p>
+          <label class="field-label" for="save-item-name">Name <span class="required-marker">required</span></label>
+          <input id="save-item-name" type="text" maxlength="60" placeholder="My favorite sound" autocomplete="off" required />
+          <label class="field-label" for="save-item-description">Description <span>optional</span></label>
+          <textarea id="save-item-description" rows="3" maxlength="240" placeholder="What makes this special to you?"></textarea>
+          <p class="field-help">Stored only in this browser's local storage. You can delete it individually anytime.</p>
+        </div>
+        <div class="modal-footer"><span id="save-item-note">Custom names make saved items easy to find.</span><button class="primary-button" type="submit"><svg><use href="#icon-bookmark"/></svg> Save to this browser</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal library-modal" id="library-dialog" aria-labelledby="library-title">
+      <div class="modal-header"><div><span class="modal-eyebrow">YOUR COLLECTION</span><h2 id="library-title">Saved sound briefs & presets</h2></div><button class="modal-close" type="button" data-close-dialog aria-label="Close library"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="library-tabs" role="tablist" aria-label="Saved item type">
+        <button type="button" role="tab" id="briefs-tab" data-library-tab="briefs" aria-selected="true" aria-controls="library-list-briefs">Sound briefs</button>
+        <button type="button" role="tab" id="presets-tab" data-library-tab="presets" aria-selected="false" aria-controls="library-list-presets">Presets</button>
+      </div>
+      <div class="modal-body library-body">
+        <p class="library-intro" id="library-intro">Load a brief to reuse its instrument family and design character, then generate something new.</p>
+        <div class="library-list" id="library-list-briefs" role="tabpanel" aria-labelledby="briefs-tab"></div>
+        <div class="library-list" id="library-list-presets" role="tabpanel" aria-labelledby="presets-tab" hidden></div>
+      </div>
+      <div class="modal-footer"><span>Saved locally on this device · delete items individually</span><button class="secondary-button" type="button" data-close-dialog>Done</button></div>
+    </dialog>
+
     <dialog class="modal settings-modal" id="settings-dialog" aria-labelledby="settings-title">
       <form id="settings-form">
         <div class="modal-header"><div><span class="modal-eyebrow">YOUR WORKSPACE</span><h2 id="settings-title">Connection & playback</h2></div><button class="modal-close" type="button" data-close-dialog aria-label="Close settings"><svg><use href="#icon-close"/></svg></button></div>
@@ -247,7 +284,7 @@
             <label class="toggle-row"><span><strong>Auto-preview after generation</strong><small>Load the DSP engine and play as soon as a patch is ready</small></span><input id="auto-preview-input" type="checkbox" /><i aria-hidden="true"></i></label>
           </section>
           <section class="settings-section reset-section">
-            <div class="settings-section-title"><span>03</span><div><h3>Workspace data</h3><p>Remove the saved API key, model, and preferences from this browser.</p></div></div>
+            <div class="settings-section-title"><span>03</span><div><h3>Workspace data</h3><p>Remove the saved API key, model, preferences, Saved Sound Briefs, and Saved Presets from this browser.</p></div></div>
             <button class="danger-button" id="clear-settings-button" type="button">Clear all settings</button>
           </section>
         </div>

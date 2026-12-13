@@ -37,7 +37,7 @@ OpenRouter model usage is billed by OpenRouter/the model provider under your own
 
 - The API key is saved **unencrypted in this browser's `localStorage` by default**, so it survives reloads. Disable **Save API key on this device** to use memory-only/tab-only mode instead. **Clear saved key** removes it from memory and local storage.
 - Generation requests go directly from your browser to `https://openrouter.ai/api/v1/chat/completions`. The key is never included in a patch or sent to an app server.
-- Model, auto-preview, and key-storage preferences are saved locally. Sound descriptions are not saved by the app.
+- Model, auto-preview, and key-storage preferences are saved locally. Sound descriptions and preset edits are saved only when you explicitly choose **Save brief** or **Save preset**.
 - **Clear all settings** asks for confirmation, removes the app-owned local-storage entry, aborts active generation, and restores Claude Sonnet 4.5 and default preferences. Your current preset and description are preserved.
 - Anyone or any script with access to this browser profile/origin may be able to read a locally stored key. Avoid saving it on shared devices.
 - Preset generation, validation, XML serialization, FXP packaging, and download all happen locally in your browser.
@@ -95,6 +95,19 @@ If the model returns JSON that fails validation, the error panel offers three re
 - **Simplify & repair** — generate a simpler valid patch with 12–35 understandable edits.
 
 **Review correction** shows the exact repair prompt before it is sent. Repair requests include the original brief, offending JSON, and all validator messages; use a lower temperature; and are capped at three attempts per candidate. Every repaired response must pass the same validation and binary packaging before it can replace the current preset. A failed generation or repair leaves the last valid preset untouched.
+
+## Saved sound briefs and presets
+
+**Saved Sound Briefs** preserve a sound description, instrument family, and design character so you can reuse a starting point while generating different sounds. Use **Save brief**, provide a custom name and optional description, then open **Saved briefs** to load or delete individual entries.
+
+**Saved Presets** preserve the validated AI parameter edits for a generated preset. Use the bookmark beside Download, provide a custom name and optional description, then open **Library** to:
+
+- **Click or keyboard-activate a saved item** to load it into the normal preview/download state—no separate Load button is needed
+- Use the main preview transport to play and swap between saved sounds while auditioning
+- Use **Download** on any saved preset card for a quick, validated `.fxp` download using your custom saved name, without changing the currently loaded preset or interrupting playback
+- Delete saved items individually
+
+Saved briefs and presets persist in this browser's local storage. They are not uploaded to OpenRouter or any app server. **Clear all settings** also removes both saved collections after confirmation.
 
 ## Native Surge FXP format
 

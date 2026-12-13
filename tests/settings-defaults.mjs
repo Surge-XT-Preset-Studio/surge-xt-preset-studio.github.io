@@ -12,6 +12,9 @@ const savedPreferences = () => page.evaluate(key => JSON.parse(localStorage.getI
 
 await page.goto(`${baseUrl}/`);
 assert.equal(await page.locator('#current-model').textContent(), defaultModel);
+assert.equal((await page.locator('#brief-library-button').textContent()).trim(), 'Library');
+assert.equal((await page.locator('#example-button').textContent()).trim(), 'Examples');
+assert.equal(await page.locator('.generate-row #save-brief-button.icon-button').count(), 1);
 assert.doesNotMatch(await page.locator('.site-footer').textContent(), /Preview setup/);
 assert.match(await page.locator('.site-footer').textContent(), /Get Surge XT/);
 assert.equal(await page.locator('.site-footer a[href="./PREVIEW_SETUP.md"]').count(), 0);
@@ -45,6 +48,10 @@ assert.equal(await page.locator('#model-input').inputValue(), defaultModel);
 await page.click('#settings-form button[type="submit"]');
 assert.equal((await savedPreferences()).model, defaultModel);
 assert.equal(await page.locator('#current-model').textContent(), defaultModel);
+await page.evaluate(() => {
+  localStorage.setItem('surge-preset-studio.saved-briefs.v1', JSON.stringify([{ id: 'reset-brief' }]));
+  localStorage.setItem('surge-preset-studio.saved-presets.v1', JSON.stringify([{ id: 'reset-preset' }]));
+});
 
 await page.click('#settings-button');
 page.once('dialog', async dialog => {
@@ -54,6 +61,8 @@ page.once('dialog', async dialog => {
 await page.click('#clear-settings-button');
 await page.waitForFunction(() => !document.querySelector('#settings-dialog').open);
 assert.equal(await page.evaluate(key => localStorage.getItem(key), storageKey), null);
+assert.equal(await page.evaluate(() => localStorage.getItem('surge-preset-studio.saved-briefs.v1')), null);
+assert.equal(await page.evaluate(() => localStorage.getItem('surge-preset-studio.saved-presets.v1')), null);
 await page.click('#settings-button');
 assert.equal(await page.locator('#api-key-input').inputValue(), '');
 assert.equal(await page.locator('#model-input').inputValue(), defaultModel);
