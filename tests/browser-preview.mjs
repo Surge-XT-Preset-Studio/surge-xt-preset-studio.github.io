@@ -17,6 +17,13 @@ await page.waitForFunction(() => previewSmoke.engine.patchLoaded || previewSmoke
 const load = await page.evaluate(() => ({ patchLoaded: previewSmoke.engine.patchLoaded, error: previewSmoke.lastError, status: document.querySelector('#status').textContent }));
 assert.equal(load.patchLoaded, true, load.error || 'Native patch did not load');
 
+// Guard against fully wet / long-pre-delay defaults: dry sound must start
+// immediately even with the built-in Reverb 2 slot enabled.
+await page.click('#play');
+await page.waitForTimeout(150);
+const earlyOutput = await page.evaluate(() => ({ peak: previewSmoke.maxPeak, rms: previewSmoke.maxRms, state: previewSmoke.engine.state }));
+assert.ok(earlyOutput.peak > 0.001, `No immediate dry output with Reverb 2 defaults: ${JSON.stringify(earlyOutput)}`);
+
 const patterns = {};
 for (const id of ['chords', 'arpeggio', 'bass', 'lead', 'keys', 'pluck']) {
   await page.selectOption('#pattern', id);
@@ -45,5 +52,5 @@ await page.waitForFunction(() => previewSmoke.engine.state === 'ready');
 const stopped = await page.evaluate(() => ({ state: previewSmoke.engine.state, context: previewSmoke.engine._context.state }));
 assert.equal(logs.filter(line => line.startsWith('pageerror')).length, 0, logs.join('\n'));
 
-console.log(JSON.stringify({ load, patterns, hotSwap, stopped, logs }, null, 2));
+console.log(JSON.stringify({ load, earlyOutput, patterns, hotSwap, stopped, logs }, null, 2));
 await browser.close();

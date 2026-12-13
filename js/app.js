@@ -618,6 +618,7 @@ function buildExampleMenu() {
 $("#settings-button").addEventListener("click", () => openSettings());
 $("#current-model-button").addEventListener("click", () => openSettings());
 $("#add-key-button").addEventListener("click", () => openSettings());
+$("#about-button").addEventListener("click", () => showDialog($("#about-dialog")));
 $("#how-button").addEventListener("click", () => showDialog($("#how-dialog")));
 $("#view-prompt-button").addEventListener("click", () => {
   const prompt = buildPrompt({

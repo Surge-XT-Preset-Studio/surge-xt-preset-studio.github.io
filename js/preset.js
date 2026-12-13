@@ -7,7 +7,7 @@ const MAX_MODULATIONS = 128;
 const PARAMETER_NAME = /^[a-z][a-z0-9_]{0,80}$/;
 const FX_PARAMETER = /^fx([1-9]|1[0-6])_(type|p(?:[0-9]|1[01]))$/;
 const CATEGORIES = new Set([
-  "Basses", "Brass", "Chords", "FX", "Guitars", "Keys", "Leads", "Pads",
+  "Basses", "Brass", "Chords", "FX", "Keys", "Leads", "Pads",
   "Percussion", "Plucks", "Polysynths", "Sequences", "Winds",
 ]);
 const PATTERNS = new Set(["chords", "arpeggio", "bass", "lead", "keys", "pluck"]);
@@ -60,19 +60,18 @@ const FX_INTEGER_PARAMETERS = {
   2: new Set([1, 11]),
   5: new Set([11]),
   9: new Set([8, 9, 10, 11]),
-  11: new Set([0, 1, 11]),
   12: new Set([0, 1, 11]),
 };
 
 // Audible, conservative starting points for the most commonly requested effects.
 // The model can override any of these with explicit parameter edits.
-const FX_DEFAULTS = {
-  1: [-2, -2, 0.5, 0, -60, 70, -7, 0, 0, 0, 1, 0],
-  2: [-5, 3, 0.5, 0, 0.5, -24, 0, 10, 0, 1, 0.25, 0],
+export const FX_DEFAULTS = {
+  1: [-2, -2, 0.35, 0, -60, 70, -7, 0, 0, 0, 0.22, 0],
+  2: [-5, 3, 0.5, 0, 0.5, -24, 0, 10, 0, 0.22, 0.25, 0],
   5: [-7, -18, 2, 35, 3, 0.7, 2, 30, 2, 40, -5, 0],
-  9: [-6, -2, 0.5, 0.6, -24, 60, 0.2, 12, 0, 0, 0, 0],
-  11: [0, 0, 0.35, 0.25, 3.5, 1.5, 3, 0.4, 0.2, 10, 0.3, 0],
-  12: [0, 0, 0.25, 0.2, 2.5, 1.2, 3, 0.35, 0.2, 10, 0.25, 0],
+  9: [-6, -2, 0.5, 0.35, -24, 60, 0.22, 0, 0, 0, 0, 0],
+  11: [-6, 0, 0.75, 0.8, 0.8, 0.35, 0.2, 0.2, 0, 0.22, 0, 0],
+  12: [0, 0, 0.25, 0.2, 2.5, 1.2, 0.35, 0.35, 0.2, 0, 0.22, 0],
   23: [0.25, 0.2, 0.3, 0.2, 0.4, 0, 0.5, 0.5, 0, 0, 0, 0],
   26: [0.35, 0.4, 0.5, 0.3, 0.5, 0.2, 0.3, 0, 0, 0, 0, 0],
 };
@@ -347,7 +346,7 @@ export function buildPresetXml(rawPreset, baseXml = BASE_PATCH_XML) {
   const validationIssues = [];
   const validatedTypes = new Map();
   for (const operation of preset.parameters) {
-    const ruleViolation = getParameterRuleViolation(operation, { oscillatorTypes });
+    const ruleViolation = getParameterRuleViolation(operation, { oscillatorTypes, effectTypes });
     if (ruleViolation) validationIssues.push(`${operation.name}: ${ruleViolation}`);
     const node = directChild(parameters, operation.name);
     if (!node) {

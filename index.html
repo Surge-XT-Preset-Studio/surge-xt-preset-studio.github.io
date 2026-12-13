@@ -39,6 +39,7 @@
         <span class="brand-type"><strong>surge <span>xt</span></strong><small>PRESET STUDIO</small></span>
       </a>
       <nav class="header-actions" aria-label="Application">
+        <button class="text-button" id="about-button" type="button">About</button>
         <button class="text-button" id="how-button" type="button">How it works</button>
         <button class="settings-button" id="settings-button" type="button">
           <svg><use href="#icon-settings"/></svg><span>Settings</span><span class="settings-dot" id="settings-dot" title="API key needed"></span>
@@ -72,7 +73,7 @@
             <button class="quiet-button" id="view-prompt-button" type="button">View prompt</button>
           </div>
           <div class="textarea-shell">
-            <textarea id="sound-description" rows="7" maxlength="4000" spellcheck="true" placeholder="Ask for exactly what you need—a lead, pad, pluck, bass, keys, guitar, or something in between. Describe the attack, body, texture, movement, stereo feel, effects, and how it should respond when you play…" aria-describedby="brief-hint"></textarea>
+            <textarea id="sound-description" rows="7" maxlength="4000" spellcheck="true" placeholder="Ask for exactly what you need—a lead, pad, pluck, bass, keys, or something in between. Describe the attack, body, texture, movement, stereo feel, effects, and how it should respond when you play…" aria-describedby="brief-hint"></textarea>
             <div class="textarea-footer">
               <span id="brief-hint">More detail makes a more intentional patch.</span>
               <span class="character-count"><span id="character-count">0</span> / 4000</span>
@@ -88,7 +89,6 @@
               <label><input type="radio" name="category" value="Plucks" /><span>Pluck</span></label>
               <label><input type="radio" name="category" value="Basses" /><span>Bass</span></label>
               <label><input type="radio" name="category" value="Keys" /><span>Keys</span></label>
-              <label><input type="radio" name="category" value="Guitars" /><span>Guitar</span></label>
               <label><input type="radio" name="category" value="FX" /><span>FX</span></label>
             </div>
           </fieldset>
@@ -219,7 +219,7 @@
 
       <footer class="site-footer">
         <p>Made for the open-source Surge XT synthesizer.<span>Not affiliated with the Surge Synth Team.</span></p>
-        <div><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noreferrer">Get Surge XT <span>↗</span></a><span>·</span><a id="source-code-link" href="https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io" target="_blank" rel="noreferrer">Source Code <span>↗</span></a></div>
+        <div><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noreferrer">Get Surge XT <span>↗</span></a><span>·</span><a id="source-code-link" href="https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io" target="_blank" rel="noreferrer">Source Code <span>↗</span></a><span>·</span><a id="report-issue-link" href="https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io/-/work_items/new?type=Issue&initialCreationContext=list-route" target="_blank" rel="noreferrer">Report an Issue <span>↗</span></a></div>
       </footer>
     </main>
 
@@ -270,6 +270,26 @@
         <aside><strong>A useful brief sounds like this</strong><p>“A soft mono lead with a rounded saw core, quick attack, gentle vibrato after a short delay, fingered glide, and a dark dotted echo. Keep the highs smooth.”</p></aside>
       </div>
       <div class="modal-footer"><span>Native Surge XT streaming revision 22</span><button class="primary-button" type="button" data-close-dialog>Let’s make a sound <svg><use href="#icon-arrow"/></svg></button></div>
+    </dialog>
+
+    <dialog class="modal about-modal" id="about-dialog" aria-labelledby="about-title">
+      <div class="modal-header"><div><span class="modal-eyebrow">INDEPENDENT SOUND DESIGN</span><h2 id="about-title">About this studio</h2></div><button class="modal-close" type="button" data-close-dialog aria-label="Close about"><svg><use href="#icon-close"/></svg></button></div>
+      <div class="modal-body about-content">
+        <div class="about-hero">
+          <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 21h5l3-10 6 21 5-17 4 6h5"/></svg></span>
+          <div><h3>Surge XT Preset Studio</h3><span class="about-version">Version <span id="about-version" title="Local development build">dev</span></span></div>
+        </div>
+        <p>Describe an instrument in your own words, shape it with AI, audition the real Surge XT engine, and take a native FXP patch into your next track.</p>
+        <div class="about-creator"><span>Created by</span><strong>Nicholas GIrga</strong></div>
+        <div class="about-links">
+          <a id="about-source-link" href="https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io" target="_blank" rel="noreferrer"><span>Source Code</span><small>View the project repository</small><i>↗</i></a>
+          <a href="https://nickgirga.com" target="_blank" rel="noreferrer"><span>nickgirga.com</span><small>Visit Nicholas’s main website</small><i>↗</i></a>
+          <a href="https://nickgirga.com/music" target="_blank" rel="noreferrer"><span>Music</span><small>Listen to Nicholas’s music</small><i>↗</i></a>
+          <a class="about-donate" href="https://ko-fi.com/nickgirga" target="_blank" rel="noreferrer"><span>Donate on Ko-fi</span><small>Support independent work</small><i>↗</i></a>
+        </div>
+        <p class="about-footnote">An independent project, not affiliated with the Surge Synth Team.</p>
+      </div>
+      <div class="modal-footer"><span>Built with vanilla HTML, CSS, and JavaScript.</span><button class="secondary-button" type="button" data-close-dialog>Done</button></div>
     </dialog>
 
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>

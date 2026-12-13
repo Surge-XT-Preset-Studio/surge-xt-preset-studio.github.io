@@ -166,7 +166,7 @@ python3 -m http.server 4173  # leave running in another terminal
 npm run test:browser
 ```
 
-`npm run test:browser` verifies all six patterns, hot-swap, Stop, the complete app flow, all three validation-repair strategies, API-key persistence/opt-out/clear behavior, and model-default/full-settings reset behavior with mocked OpenRouter responses. It measures actual PCM rather than merely checking engine state. Set `PREVIEW_TEST_URL` if using another server address.
+`npm run test:browser` verifies all six patterns, hot-swap, Stop, the complete app flow, all three validation-repair strategies, API-key persistence/opt-out/clear behavior, and model-default/full-settings reset behavior with mocked OpenRouter responses. It measures actual PCM rather than merely checking engine state, including an immediate-output assertion within 150 ms with Reverb 2 enabled. Set `PREVIEW_TEST_URL` if using another server address.
 
 For manual listening, open `http://localhost:4173/tests/preview-smoke.html`. It generates a local FXP without making an API request and exposes playback and hot-swap controls.
 

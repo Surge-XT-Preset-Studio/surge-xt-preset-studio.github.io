@@ -59,8 +59,76 @@ const rangeRules = [
   [/^fx(?:[1-9]|1[0-6])_p(?:[0-9]|1[01])$/, -100, 100, "Effect parameters must stay between -100 and +100."],
 ];
 
+const RESERVED_FX_PARAMETERS = {
+  1: new Set([9]), // Delay's reserved slot; mix is p10.
+  2: new Set([11]), // Reverb 1 variation/unused; mix is p9.
+  9: new Set([8, 9, 10, 11]), // Chorus uses p0–p7.
+  11: new Set([10, 11]), // Reverb 2 uses p0–p9.
+  12: new Set([11]), // Flanger uses p0–p10.
+};
+
+const EFFECT_NAMES = { 1: "Delay", 2: "Reverb 1", 9: "Chorus", 11: "Reverb 2", 12: "Flanger" };
+
+function effectRange(value, min, max, label) {
+  return value < min || value > max ? `${label} Received ${value}.` : null;
+}
+
+function getEffectSpecificViolation(operation, effectTypes) {
+  const match = operation.name.match(/^fx([1-9]|1[0-6])_p(\d+)$/);
+  if (!match) return null;
+  const slot = Number(match[1]);
+  const parameter = Number(match[2]);
+  const effectType = effectTypes.get(slot) ?? 0;
+  if (effectType === 0) return `${operation.name} should not be edited when the effect is Off.`;
+  if (RESERVED_FX_PARAMETERS[effectType]?.has(parameter)) {
+    return `${operation.name} is reserved or unused for ${EFFECT_NAMES[effectType] || `effect type ${effectType}`}; leave it unset.`;
+  }
+
+  const value = operation.value;
+  switch (effectType) {
+    case 1: // Delay
+      if ([0, 1].includes(parameter)) return effectRange(value, -8, 0, "Delay time must use log2 seconds from -8 to 0 (about 4 ms–1 s).");
+      if (parameter === 2) return effectRange(value, 0, 0.75, "Delay feedback must be between 0 and 0.75.");
+      if (parameter === 10) return effectRange(value, 0, 0.45, "Delay mix must preserve the dry signal (0–0.45, never 100% wet).");
+      if (parameter === 11) return effectRange(value, -12, 12, "Delay width must be between -12 and +12 dB.");
+      break;
+    case 2: // Reverb 1
+      if (parameter === 0) return effectRange(value, -8, -3, "Reverb pre-delay must use log2 seconds from -8 to -3 (about 4–125 ms).");
+      if (parameter === 2) return effectRange(value, 0, 1, "Reverb room size must be between 0 and 1.");
+      if (parameter === 3) return effectRange(value, -4, 3, "Reverb decay must use log2 seconds from -4 to +3.");
+      if (parameter === 4) return effectRange(value, 0, 1, "Reverb damping must be between 0 and 1.");
+      if (parameter === 9) return effectRange(value, 0, 0.45, "Reverb mix must preserve the dry signal (0–0.45, never 100% wet).");
+      if (parameter === 10) return effectRange(value, -12, 12, "Reverb width must be between -12 and +12 dB.");
+      break;
+    case 9: // Chorus
+      if (parameter === 0) return effectRange(value, -8, 2, "Chorus time must use Surge's internal range from -8 to +2.");
+      if (parameter === 1) return effectRange(value, -6, 4, "Chorus rate must be between -6 and +4.");
+      if (parameter === 2) return effectRange(value, 0, 1, "Chorus depth must be between 0 and 1.");
+      if (parameter === 3) return effectRange(value, 0, 0.65, "Chorus feedback must be between 0 and 0.65.");
+      if (parameter === 6) return effectRange(value, 0, 0.6, "Chorus mix must be between 0 and 0.6.");
+      if (parameter === 7) return effectRange(value, -12, 12, "Chorus width must be between -12 and +12 dB.");
+      break;
+    case 11: // Reverb 2
+      if (parameter === 0) return effectRange(value, -8, -3, "Reverb pre-delay must use log2 seconds from -8 to -3 (about 4–125 ms).");
+      if (parameter === 1) return effectRange(value, -1, 1, "Reverb 2 room size must be between -1 and +1.");
+      if (parameter === 2) return effectRange(value, -4, 3, "Reverb 2 decay must use log2 seconds from -4 to +3.");
+      if ([3, 4, 5, 6, 7].includes(parameter)) return effectRange(value, 0, 1, "Reverb 2 diffusion/buildup/modulation/damping must be between 0 and 1.");
+      if (parameter === 8) return effectRange(value, -12, 12, "Reverb 2 width must be between -12 and +12 dB.");
+      if (parameter === 9) return effectRange(value, 0, 0.45, "Reverb 2 mix must preserve the dry signal (0–0.45, never 100% wet).");
+      break;
+    case 12: // Flanger
+      if (parameter === 2) return effectRange(value, -6, 4, "Flanger rate must be between -6 and +4.");
+      if (parameter === 3) return effectRange(value, 0, 1, "Flanger depth must be between 0 and 1.");
+      if (parameter === 7) return effectRange(value, 0, 0.65, "Flanger feedback must be between 0 and 0.65.");
+      if (parameter === 9) return effectRange(value, -12, 12, "Flanger width must be between -12 and +12 dB.");
+      if (parameter === 10) return effectRange(value, -0.6, 0.6, "Flanger mix must be between -0.6 and +0.6.");
+      break;
+  }
+  return null;
+}
+
 /** Return one actionable rule violation, or null when the operation is allowed. */
-export function getParameterRuleViolation(operation, { oscillatorTypes = new Map() } = {}) {
+export function getParameterRuleViolation(operation, { oscillatorTypes = new Map(), effectTypes = new Map() } = {}) {
   const { name, value } = operation;
   for (const [pattern, values, message] of enumRules) {
     if (pattern.test(name) && !values.includes(value)) return message;
@@ -82,5 +150,5 @@ export function getParameterRuleViolation(operation, { oscillatorTypes = new Map
       }
     }
   }
-  return null;
+  return getEffectSpecificViolation(operation, effectTypes);
 }

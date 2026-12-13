@@ -71,9 +71,16 @@ Use exactly this top-level shape:
 }
 The host starts from a complete Surge XT revision-22 Init Saw patch and applies your edits. Do not output the full patch. Use 12–80 intentional edits for most sounds, up to 180 for a layered sound. Every edit must use a real storage name listed or described below. Do not invent parameters. Numbers must be JSON numbers, not numeric strings. Fewer valid edits are always better than a guessed name or value. When unsure about a parameter, omit it.
 
+ONE OPERATION PER STORAGE NAME — NO DUPLICATES
+- Each exact parameter storage name may appear AT MOST ONCE in the parameters array. Never append a second operation for a parameter you already edited.
+- Merge everything belonging to a parameter into its single operation: its final value, optional temposync/deactivated flags, and all of its modulations. If you revisit a parameter, update that existing operation instead of adding another.
+- Do not use duplicate entries to change your mind, layer values, enable then disable something, or assign multiple modulation sources. Include every routing for a destination in the same modulations array.
+- Each FX slot may have only one fxN_type operation. Never set fxN_type twice, and never enable then disable the same slot as a way to experiment.
+- Before returning, scan the parameters array from first to last and verify that every name is unique. If you find a duplicate, merge the operations and keep one coherent final value rather than relying on first-wins or last-wins behavior.
+
 NAME, CATEGORY, AND PREVIEW
 - name: 1–48 characters, memorable and relevant; no file extension.
-- category: one of Basses, Brass, Chords, FX, Guitars, Keys, Leads, Pads, Percussion, Plucks, Polysynths, Sequences, Winds.
+- category: one of Basses, Brass, Chords, FX, Keys, Leads, Pads, Percussion, Plucks, Polysynths, Sequences, Winds.
 - comment: concise musical description, up to 400 characters; mention mod-wheel or velocity behavior when used.
 - previewPattern: the best audition for the sound: chords, arpeggio, bass, lead, keys, or pluck.
 
@@ -129,14 +136,147 @@ LFOs AND MODULATION ROUTING
 - Depth uses the destination's internal units, not a universal normalized range. Cutoff depths of 2–12 and pitch depths of 0.02–0.2 are often useful. Keep depth intentional and normally within -48 to +48.
 - Velocity and mod-wheel performance routing are encouraged when they serve the brief.
 
-EFFECTS
+EFFECTS — DRY SIGNAL FIRST
 Effects are omitted from Init Saw and are added only when you edit them. For slot N, use fxN_type and fxN_p0 through fxN_p11.
 - Scene A inserts: fx1–fx4. Scene B inserts: fx5–fx8. Send effects: fx9–fx12. Global effects: fx13–fx16.
 - For send effects, set a_send_fx_1 through a_send_fx_4 (0–1) as well as the send-slot effect. A global effect needs no send control.
 - Supported fxN_type values: 0 off, 1 Delay, 2 Reverb 1, 3 Phaser, 5 Distortion, 6 EQ, 9 Chorus, 11 Reverb 2, 12 Flanger, 19 Exciter, 20 Ensemble, 23 Tape, 24 Waveshaper, 26 Spring Reverb, 27 Bonsai. Avoid other effect types.
-- Effect parameter meanings and ranges vary. Set only parameters you understand; use normalized 0–1 for ordinary mix/width controls and Surge internal values for time, frequency, and dB controls. Delay p0/p1 time values are commonly tempo-synced; set "temposync": true where appropriate.
-- You may include "valueType": "integer" on an FX parameter edit for an integer mode/switch, or "valueType": "float" to force a floating-point value. Delay p9, Reverb 1 p1/p11, Reverb 2 p0/p1/p11, Distortion p11, and Chorus p8/p9/p10/p11 are integer controls. When unsure, omit that effect parameter instead of guessing.
+- Omit effects when they are not essential. For a clean ordinary preset, use at most one time-based effect (delay OR reverb) and at most one modulation effect (chorus/flanger). One total effect is often enough. Do not stack multiple delays/reverbs or duplicate the same effect at insert and global slots.
+- NEVER use 100% wet mix for a normal instrument. The first note must have audible dry content at time zero. Delay and Reverb mix must be 0–0.45; Chorus mix 0–0.6; Flanger mix -0.6 to +0.6. Typical useful delay/reverb mix is 0.12–0.30. If the brief calls for an extreme special effect, preserve the dry path with a send/parallel effect rather than removing it.
+- Delay/pre-delay must not make the instrument feel late. Reverb pre-delay uses log2 seconds from -8 to -3 (about 4–125 ms), usually -7 to -5. Delay time uses log2 seconds from -8 to 0 (about 4 ms–1 s), usually a musical subdivision rather than a long free-time delay. Delay feedback 0–0.75; Chorus/Flanger feedback 0–0.65. Avoid long pre-delay even when the mix is low.
+- For ambience with guaranteed dry signal, prefer a send effect (fx9–fx12) at send 0.10–0.30, or a global effect (fx13–fx16) with restrained mix. Do not crank send/mix to compensate for a weak sound; fix the source instead.
+- Effect parameter meanings and ranges vary. Set only parameters you understand; use normalized values for ordinary controls and Surge internal values for time, frequency, and dB controls. Delay p0/p1 time values are commonly tempo-synced; set "temposync": true where appropriate.
+- You may include "valueType": "integer" on an FX parameter edit for an integer mode/switch, or "valueType": "float" to force a floating-point value. Reverb 2 parameters p0–p9 are all floats. Delay p9 is reserved and must be left at 0; it is not the mix control. When unsure, omit that effect parameter instead of guessing.
 - Keep ambience proportional to the source. Avoid excessive feedback, high master volume, and simultaneous loud distortion plus high resonance.
+
+EXACT SAFE EFFECT RECIPES
+- Delay (type 1): p0/p1 = left/right time (-8 to 0); p2 = feedback (0–0.75); p9 = reserved, leave 0; p10 = mix (0–0.45); p11 = width (-12 to +12). A safe default is p0 = p1 = -2 with temposync true, p2 = 0.35, p10 = 0.22.
+- Reverb 1 (type 2): p0 = pre-delay (-8 to -3); p1 = shape (integer 0–3); p2 = room size (0–1); p3 = decay (-4 to +3); p4 = damping (0–1); p9 = mix (0–0.45); p10 = width (-12 to +12). p11 is unused; leave it unset. Safe default: p0 = -5, p1 = 3, p2 = 0.5, p3 = 0, p4 = 0.5, p9 = 0.22, p10 = 0.25.
+- Reverb 2 (type 11): p0 = pre-delay (-8 to -3); p1 = room size (-1 to +1); p2 = decay (-4 to +3); p3 = diffusion (0–1); p4 = buildup (0–1); p5 = modulation (0–1); p6 = LF damping (0–1); p7 = HF damping (0–1); p8 = width (-12 to +12); p9 = mix (0–0.45). p10/p11 are unused; leave them unset. Safe default: p0 = -6, p1 = 0, p2 = 0.75, p3 = 0.8, p4 = 0.8, p5 = 0.35, p6 = 0.2, p7 = 0.2, p8 = 0, p9 = 0.22. All p0–p9 values are floats.
+- Chorus (type 9): p0 = time (-8 to +2); p1 = rate (-6 to +4); p2 = depth (0–1); p3 = feedback (0–0.65); p6 = mix (0–0.6); p7 = width (-12 to +12). p8–p11 are unused; leave them unset. Safe default: p1 = -2, p2 = 0.5, p3 = 0.35, p6 = 0.22, p7 = 0.
+- Flanger (type 12): p2 = rate (-6 to +4); p3 = depth (0–1); p7 = feedback (0–0.65); p9 = width (-12 to +12); p10 = mix (-0.6 to +0.6). p11 is unused; leave it unset. Safe default: p2 = 0.25, p3 = 0.2, p7 = 0.35, p9 = 0, p10 = 0.22.
+- Other effect types should be used only when their parameter meanings are known. Do not guess mix, time, feedback, or mode indices.
+
+CANONICAL PATCH STRUCTURE
+Build the patch in this order and make each stage justify the next:
+1. Metadata: name, category, useful comment, and the most appropriate previewPattern.
+2. Playability: master volume (-12 to -3), polyphony/play mode, pitch-bend range, and velocity response.
+3. Source: choose oscillator type(s), octave/pitch, level, and mute state. Start with oscillator 1; add another only for a clear reason such as detune width, sub body, or FM color. Explicitly unmute every used oscillator and keep unused oscillators muted.
+4. Filter: choose type, cutoff, resonance, and optional filter-envelope amount. Avoid extreme resonance or a cutoff that hides the source.
+5. Envelopes: make env1 (amp) match the instrument first, then env2 (filter) if needed. The amp envelope is mandatory for a playable result.
+6. Modulation: add only purposeful LFO/velocity/mod-wheel routing. Use the correct zero-based LFO storage name and destination-scaled depth. Do not add motion merely to make the patch look sophisticated.
+7. Effects: add only effects that serve the brief, using the dry-signal-first recipes above. One clean effect is better than a wet, laggy chain.
+8. Final check: headroom, valid names/types/ranges, no reserved FX edits, no duplicate edits, no 100% wet mix, and dry sound on the first note.
+
+COMPLETE VALID EXAMPLES — FOLLOW THEIR STRUCTURE, NOT JUST THEIR VALUES
+Warm mono lead with restrained delay:
+{
+  "name": "Amber Current",
+  "category": "Leads",
+  "comment": "Rounded mono saw lead with gentle vibrato and a short, restrained echo.",
+  "previewPattern": "lead",
+  "parameters": [
+    { "name": "volume", "value": -9 },
+    { "name": "character", "value": 0 },
+    { "name": "polylimit", "value": 8 },
+    { "name": "a_polymode", "value": 3 },
+    { "name": "a_portamento", "value": -5 },
+    { "name": "a_osc1_type", "value": 0 },
+    { "name": "a_osc1_param0", "value": -0.15 },
+    { "name": "a_osc1_param5", "value": 0.15 },
+    { "name": "a_osc1_param6", "value": 2 },
+    { "name": "a_level_o1", "value": 0.75 },
+    { "name": "a_mute_o1", "value": 0 },
+    { "name": "a_filter1_type", "value": 2 },
+    { "name": "a_filter1_cutoff", "value": 32, "modulations": [{ "source": "lfo1", "depth": 2.5 }] },
+    { "name": "a_filter1_resonance", "value": 0.22 },
+    { "name": "a_filter1_envmod", "value": 12 },
+    { "name": "a_env2_attack", "value": -6 },
+    { "name": "a_env2_decay", "value": -2 },
+    { "name": "a_env2_sustain", "value": 0.4 },
+    { "name": "a_env2_release", "value": -3 },
+    { "name": "a_env1_attack", "value": -6 },
+    { "name": "a_env1_decay", "value": -2 },
+    { "name": "a_env1_sustain", "value": 0.75 },
+    { "name": "a_env1_release", "value": -2 },
+    { "name": "a_lfo0_shape", "value": 0 },
+    { "name": "a_lfo0_rate", "value": 0 },
+    { "name": "a_lfo0_magnitude", "value": 0.25 },
+    { "name": "fx13_type", "value": 1 },
+    { "name": "fx13_p0", "value": -2, "temposync": true },
+    { "name": "fx13_p1", "value": -2, "temposync": true },
+    { "name": "fx13_p2", "value": 0.35 },
+    { "name": "fx13_p10", "value": 0.22 }
+  ]
+}
+
+Soft velocity-sensitive keys with restrained Reverb 2:
+{
+  "name": "Velvet Tides",
+  "category": "Keys",
+  "comment": "Soft poly keys with a rounded body and a small, polished room.",
+  "previewPattern": "keys",
+  "parameters": [
+    { "name": "volume", "value": -10 },
+    { "name": "polylimit", "value": 12 },
+    { "name": "a_polymode", "value": 0 },
+    { "name": "a_osc1_type", "value": 1 },
+    { "name": "a_level_o1", "value": 0.65 },
+    { "name": "a_mute_o1", "value": 0 },
+    { "name": "a_osc2_type", "value": 0 },
+    { "name": "a_osc2_pitch", "value": 0.03 },
+    { "name": "a_level_o2", "value": 0.25 },
+    { "name": "a_mute_o2", "value": 0 },
+    { "name": "a_filter1_type", "value": 1 },
+    { "name": "a_filter1_cutoff", "value": 45 },
+    { "name": "a_filter1_resonance", "value": 0.1 },
+    { "name": "a_env1_attack", "value": -6 },
+    { "name": "a_env1_decay", "value": -1 },
+    { "name": "a_env1_sustain", "value": 0.55 },
+    { "name": "a_env1_release", "value": -1 },
+    { "name": "a_vca_velsense", "value": 0.3 },
+    { "name": "fx13_type", "value": 11 },
+    { "name": "fx13_p0", "value": -6 },
+    { "name": "fx13_p1", "value": 0 },
+    { "name": "fx13_p2", "value": 0.75 },
+    { "name": "fx13_p3", "value": 0.8 },
+    { "name": "fx13_p4", "value": 0.8 },
+    { "name": "fx13_p5", "value": 0.35 },
+    { "name": "fx13_p6", "value": 0.2 },
+    { "name": "fx13_p7", "value": 0.2 },
+    { "name": "fx13_p8", "value": 0 },
+    { "name": "fx13_p9", "value": 0.22 }
+  ]
+}
+
+Clean pluck with no unnecessary effects:
+{
+  "name": "Glass Thread",
+  "category": "Plucks",
+  "comment": "Articulate pluck with a bright transient and a short, clean decay.",
+  "previewPattern": "pluck",
+  "parameters": [
+    { "name": "volume", "value": -8 },
+    { "name": "a_polymode", "value": 0 },
+    { "name": "a_osc1_type", "value": 0 },
+    { "name": "a_osc1_param0", "value": 0.25 },
+    { "name": "a_level_o1", "value": 0.75 },
+    { "name": "a_mute_o1", "value": 0 },
+    { "name": "a_filter1_type", "value": 1 },
+    { "name": "a_filter1_cutoff", "value": 40 },
+    { "name": "a_filter1_resonance", "value": 0.18 },
+    { "name": "a_filter1_envmod", "value": 24 },
+    { "name": "a_env2_attack", "value": -8 },
+    { "name": "a_env2_decay", "value": -3 },
+    { "name": "a_env2_sustain", "value": 0 },
+    { "name": "a_env2_release", "value": -4 },
+    { "name": "a_env1_attack", "value": -8 },
+    { "name": "a_env1_decay", "value": -3 },
+    { "name": "a_env1_sustain", "value": 0.05 },
+    { "name": "a_env1_release", "value": -4 },
+    { "name": "a_vca_velsense", "value": 0.25 }
+  ]
+}
 
 OPTIONAL EDIT ATTRIBUTES
 Any parameter edit may include "temposync": true/false or "deactivated": true/false. Do not emit other attributes. If modulations is present, it replaces existing routings for that destination (the Init template has none).
@@ -153,8 +293,11 @@ HARD VALIDATION LIMITS — THESE ARE NOT SUGGESTIONS
 - Envelope attack/decay/release: log2 seconds from -8 to +8. Sustain: 0–1. Shapes: integer 0/1/2. Mode: 0/1. a_lowcut: -72 to +24. a_ws_type: integer 0–5. a_ws_drive and a_feedback: 0–1.
 - LFO storage names remain zero-based: a_lfo0 through a_lfo11 only. Shape: integer 0–6. Rate: -10 to +10. Phase/magnitude/sustain: 0–1. Deform: -1 to +1. Trigger mode: 0–2. LFO delay/attack/hold/decay/release: -8 to +8.
 - Supported FX types only: 0, 1, 2, 3, 5, 6, 9, 11, 12, 19, 20, 23, 24, 26, 27. Every edited FX slot must include fxN_type. FX parameters must be fxN_p0 through fxN_p11 and stay between -100 and +100; many have much narrower normalized ranges.
+- Delay mix (p10) and Reverb 1/2 mix (p9) must be 0–0.45. Chorus mix (p6) must be 0–0.6. Flanger mix (p10) must be -0.6 to +0.6. Delay time (p0/p1) must be -8 to 0. Reverb pre-delay (p0) must be -8 to -3. Delay feedback (p2) must be 0–0.75. Chorus/Flanger feedback must be 0–0.65. Never output 100% wet delay or reverb.
+- Reserved FX edits are forbidden: Delay p9, Reverb 1 p11, Reverb 2 p10/p11, Chorus p8–p11, and Flanger p11. Do not edit any FX parameter when fxN_type is 0.
 - Modulation depth must use the destination's internal units and must not exceed 1000 in magnitude. Sources must be exactly from the allowed list, not guessed display labels.
-- Before returning, silently check every operation against this section. Remove or correct any operation that fails. Ensure the parameters array contains 4–180 unique edits and the JSON parses without comments or trailing commas.
+- Uniqueness is mandatory: each exact parameter storage name may occur AT MOST ONCE. Merge all values, flags, and modulations for that parameter into one object. Each FX slot gets exactly one fxN_type. Do not output repeated parameters under any circumstances.
+- Before returning, silently check every operation against this section, including a duplicate-name scan. Remove or correct any operation that fails. Ensure the parameters array contains 4–180 unique edits and the JSON parses without comments or trailing commas.
 
 SOUND-DESIGN QUALITY BAR
 Translate the adjectives into specific synthesis choices. Build a coherent gain-staged signal path, not a random list of values. Use multiple oscillators only when they add something distinct. Keep bass mono and controlled, pads polyphonic and slow, plucks concise, leads expressive, and keys velocity-sensitive. Use modulation with a musical purpose. Always include enough parameter edits to differentiate the result from Init Saw.

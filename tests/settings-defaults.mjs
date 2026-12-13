@@ -16,6 +16,18 @@ assert.doesNotMatch(await page.locator('.site-footer').textContent(), /Preview s
 assert.match(await page.locator('.site-footer').textContent(), /Get Surge XT/);
 assert.equal(await page.locator('.site-footer a[href="./PREVIEW_SETUP.md"]').count(), 0);
 assert.equal(await page.locator('#source-code-link').getAttribute('href'), 'https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io');
+assert.equal(await page.locator('#report-issue-link').getAttribute('href'), 'https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io/-/work_items/new?type=Issue&initialCreationContext=list-route');
+assert.equal(await page.locator('input[name="category"][value="Guitars"]').count(), 0);
+await page.click('#about-button');
+assert.equal(await page.locator('#about-dialog').evaluate(dialog => dialog.open), true);
+assert.match(await page.locator('#about-dialog').textContent(), /Surge XT Preset Studio/);
+assert.match(await page.locator('#about-dialog').textContent(), /Nicholas GIrga/);
+assert.match(await page.locator('#about-dialog').textContent(), /Version dev/);
+assert.equal(await page.locator('#about-source-link').getAttribute('href'), 'https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io');
+assert.equal(await page.locator('#about-dialog a[href="https://nickgirga.com"]').count(), 1);
+assert.equal(await page.locator('#about-dialog a[href="https://nickgirga.com/music"]').count(), 1);
+assert.equal(await page.locator('#about-dialog a[href="https://ko-fi.com/nickgirga"]').count(), 1);
+await page.click('#about-dialog .modal-close');
 
 await page.click('#settings-button');
 assert.equal(await page.locator('#settings-dialog .privacy-note').count(), 0);

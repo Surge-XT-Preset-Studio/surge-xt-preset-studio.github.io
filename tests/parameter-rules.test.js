@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getParameterRuleViolation, SUPPORTED_EFFECT_TYPES } from '../js/parameter-rules.js';
 
-const context = { oscillatorTypes: new Map([['a1', 0]]) };
+const context = { oscillatorTypes: new Map([['a1', 0]]), effectTypes: new Map([[13, 11]]) };
 
 test('ordinary supported edits pass shared parameter rules', () => {
   const operations = [
@@ -12,7 +12,7 @@ test('ordinary supported edits pass shared parameter rules', () => {
     { name: 'a_env1_attack', value: -6 },
     { name: 'a_lfo0_rate', value: -1 },
     { name: 'a_osc1_param0', value: -0.25 },
-    { name: 'fx13_p10', value: 0.35 },
+    { name: 'fx13_p9', value: 0.22 },
   ];
   for (const operation of operations) assert.equal(getParameterRuleViolation(operation, context), null);
 });
@@ -43,4 +43,32 @@ test('the supported effect list is explicit rather than a broad numeric range', 
   assert.deepEqual([...SUPPORTED_EFFECT_TYPES], [0, 1, 2, 3, 5, 6, 9, 11, 12, 19, 20, 23, 24, 26, 27]);
   assert.equal(SUPPORTED_EFFECT_TYPES.includes(4), false);
   assert.equal(SUPPORTED_EFFECT_TYPES.includes(99), false);
+});
+
+test('wet mix and long pre-delay values are rejected with dry-signal guidance', () => {
+  assert.match(getParameterRuleViolation({ name: 'fx1_p10', value: 1 }, { effectTypes: new Map([[1, 1]]) }), /never 100% wet/);
+  assert.match(getParameterRuleViolation({ name: 'fx2_p9', value: 1 }, { effectTypes: new Map([[2, 2]]) }), /never 100% wet/);
+  assert.match(getParameterRuleViolation({ name: 'fx13_p9', value: 10 }, { effectTypes: new Map([[13, 11]]) }), /never 100% wet/);
+  assert.match(getParameterRuleViolation({ name: 'fx13_p0', value: 0 }, { effectTypes: new Map([[13, 11]]) }), /pre-delay/);
+  assert.match(getParameterRuleViolation({ name: 'fx1_p2', value: 0.95 }, { effectTypes: new Map([[1, 1]]) }), /feedback/);
+});
+
+test('conservative effect recipes and floating-point Reverb 2 values pass', () => {
+  const delay = { effectTypes: new Map([[1, 1]]) };
+  assert.equal(getParameterRuleViolation({ name: 'fx1_p0', value: -2 }, delay), null);
+  assert.equal(getParameterRuleViolation({ name: 'fx1_p2', value: 0.35 }, delay), null);
+  assert.equal(getParameterRuleViolation({ name: 'fx1_p10', value: 0.22 }, delay), null);
+
+  const reverb2 = { effectTypes: new Map([[13, 11]]) };
+  assert.equal(getParameterRuleViolation({ name: 'fx13_p0', value: -6 }, reverb2), null);
+  assert.equal(getParameterRuleViolation({ name: 'fx13_p1', value: 0.5 }, reverb2), null);
+  assert.equal(getParameterRuleViolation({ name: 'fx13_p3', value: 0.8 }, reverb2), null);
+  assert.equal(getParameterRuleViolation({ name: 'fx13_p9', value: 0.22 }, reverb2), null);
+});
+
+test('reserved or disabled effect parameters are rejected instead of creating useless edits', () => {
+  assert.match(getParameterRuleViolation({ name: 'fx1_p9', value: 0 }, { effectTypes: new Map([[1, 1]]) }), /reserved or unused/);
+  assert.match(getParameterRuleViolation({ name: 'fx2_p11', value: 0 }, { effectTypes: new Map([[2, 2]]) }), /reserved or unused/);
+  assert.match(getParameterRuleViolation({ name: 'fx13_p10', value: 0.3 }, { effectTypes: new Map([[13, 11]]) }), /reserved or unused/);
+  assert.match(getParameterRuleViolation({ name: 'fx9_p6', value: 0.2 }, { effectTypes: new Map([[9, 0]]) }), /effect is Off/);
 });

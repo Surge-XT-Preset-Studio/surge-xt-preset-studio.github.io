@@ -16,6 +16,8 @@ python3 -m http.server 8080
 
 Open **http://localhost:8080**. For a deployed site, use HTTPS.
 
+The **About** dialog shows the application name, creator Nicholas GIrga, repository and personal links, and the build version. Local development shows `dev`; CI Pages builds inject the application’s short git hash and full-hash tooltip.
+
 ## Static deployment
 
 GitHub Actions and GitLab CI configurations are included to build the Surge preview assets and deploy the static site to **GitHub Pages** or **GitLab Pages**. See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for setup, artifact contents, and runtime requirements.
@@ -81,6 +83,10 @@ A **Valid FXP** badge means the generated structure passed these checks. A succe
 ### Hard limits and one-click AI repair
 
 The prompt and validator share explicit supported oscillator/filter/effect choices, boolean and enum constraints, envelope/LFO ranges, mixer limits, and Classic oscillator ranges. The prompt also forbids invented UI-style parameter aliases and tells the model to omit anything it does not understand. Validation collects all invalid operations in one pass rather than hiding later errors behind the first failure.
+
+Each storage name may appear **at most once** in the response. The model must merge the final value, flags, and all modulation routings into one operation, use one `fxN_type` per slot, and perform a duplicate-name scan before returning. The validator remains strict rather than silently choosing first-wins or last-wins values.
+
+Effects follow a **dry-signal-first** policy: normal instruments must produce audible dry content on the first note. Delay and Reverb 1/2 mix are capped at 0.45, with short pre-delay and bounded feedback. Delay mix is `p10`, Reverb 1/2 mix is `p9`, Chorus mix is `p6`, and Flanger mix is `p10`; reserved FX parameters are rejected instead of creating useless edits. The prompt includes a canonical source → filter → envelope → modulation → effects structure and complete validated lead, keys, and pluck examples with conservative effects.
 
 If the model returns JSON that fails validation, the error panel offers three repair strategies:
 
@@ -171,6 +177,17 @@ Browser verification performed for this implementation:
 `tests/mobile-harness.html` provides a same-origin 390 × 844 iframe for manually checking the mobile layout while the local server is running.
 
 The implementation checklist used during development is intentionally excluded from the production artifact.
+
+## Source code, pull requests, and issues
+
+The source code is hosted on both platforms:
+
+- [GitLab repository](https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io)
+- [GitHub repository](https://github.com/Surge-XT-Preset-Studio/surge-xt-preset-studio.github.io)
+
+Pull requests are welcome on **both GitLab and GitHub**. Choose the platform that works best for you; the same contribution guidelines apply to each.
+
+**Issue tracking is handled exclusively on GitLab**, including for users of the GitHub deployment. Please use the [GitLab issue tracker to report an issue](https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io/-/work_items/new?type=Issue&initialCreationContext=list-route). The **Report an Issue** link in the app footer uses this same URL on every deployment.
 
 ## Project layout
 

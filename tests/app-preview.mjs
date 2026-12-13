@@ -12,7 +12,7 @@ const patch = {
     {name:'a_filter1_cutoff',value:28,modulations:[{source:'lfo1',depth:5}]},{name:'a_filter1_resonance',value:0.25},{name:'a_filter1_envmod',value:18},
     {name:'a_env2_attack',value:-5},{name:'a_env2_decay',value:-1},{name:'a_env2_sustain',value:0.3},{name:'a_env2_release',value:1},
     {name:'a_env1_attack',value:-1},{name:'a_env1_decay',value:0},{name:'a_env1_sustain',value:0.85},{name:'a_env1_release',value:1.5},
-    {name:'a_lfo0_shape',value:0},{name:'a_lfo0_rate',value:-1},{name:'a_lfo0_magnitude',value:0.4},{name:'fx13_type',value:11},{name:'fx13_p10',value:0.35}
+    {name:'a_lfo0_shape',value:0},{name:'a_lfo0_rate',value:-1},{name:'a_lfo0_magnitude',value:0.4},{name:'fx13_type',value:11},{name:'fx13_p9',value:0.22}
   ],
 };
 const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });

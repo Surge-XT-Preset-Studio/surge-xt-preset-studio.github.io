@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractJsonObject, normalizePreset, safePresetFilename, PresetValidationError } from "../js/preset.js";
+import { extractJsonObject, normalizePreset, safePresetFilename, PresetValidationError, FX_DEFAULTS } from "../js/preset.js";
 
 const valid = () => ({
   name: "Velvet Current",
@@ -52,6 +52,8 @@ test("normalizePreset rejects duplicate edits, invalid values, and unknown categ
   const category = valid();
   category.category = "Something Else";
   assert.throws(() => normalizePreset(category), /category/);
+  category.category = "Guitars";
+  assert.throws(() => normalizePreset(category), /category/, "Guitars is intentionally unsupported");
 });
 
 test("normalizePreset rejects unknown modulation and excessive routing", () => {
@@ -75,4 +77,15 @@ test("effect edits require a type and constrain effect type values", () => {
 test("safePresetFilename creates portable names with an FXP extension", () => {
   assert.equal(safePresetFilename("  Café / Glass: Redux!?  "), "Cafe Glass Redux.fxp");
   assert.equal(safePresetFilename("///"), "Surge Preset.fxp");
+});
+
+test("built-in effect defaults preserve the dry signal and use short pre-delay", () => {
+  assert.ok(FX_DEFAULTS[1][10] > 0 && FX_DEFAULTS[1][10] <= 0.45, "Delay mix p10");
+  assert.ok(FX_DEFAULTS[2][9] > 0 && FX_DEFAULTS[2][9] <= 0.45, "Reverb 1 mix p9");
+  assert.ok(FX_DEFAULTS[11][9] > 0 && FX_DEFAULTS[11][9] <= 0.45, "Reverb 2 mix p9");
+  assert.ok(FX_DEFAULTS[9][6] > 0 && FX_DEFAULTS[9][6] <= 0.6, "Chorus mix p6");
+  assert.ok(FX_DEFAULTS[12][10] > 0 && FX_DEFAULTS[12][10] <= 0.6, "Flanger mix p10");
+  assert.ok(FX_DEFAULTS[1][2] <= 0.75, "Delay feedback");
+  assert.ok(FX_DEFAULTS[2][0] <= -3, "Reverb 1 pre-delay");
+  assert.ok(FX_DEFAULTS[11][0] <= -3, "Reverb 2 pre-delay");
 });

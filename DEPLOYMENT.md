@@ -25,6 +25,7 @@ The Pages artifact contains only:
 - `README.md`, `PREVIEW_SETUP.md`, `DEPLOYMENT.md`, and `THIRD_PARTY_NOTICES.md`
 - `SURGE_XT_LICENSE.txt`
 - `site-manifest.json` with application/Surge commits, Emscripten version, and build time
+- an About modal whose displayed version is populated from the same application git hash used by the manifest
 - `.nojekyll`
 
 Tests, `.examples`, `node_modules`, Surge's source/build trees, local credentials, and other development files are not published. The `public/` directory is generated and should not be committed.

@@ -56,13 +56,29 @@ const file = path.join(process.argv[2], 'index.html');
 const gitlab = 'https://gitlab.com/surge-xt-preset-studio/surge-xt-preset-studio.gitlab.io';
 const html = fs.readFileSync(file, 'utf8');
 if (!html.includes(gitlab)) throw new Error('Default source-code URL was not found in index.html');
-fs.writeFileSync(file, html.replace(gitlab, process.env.SOURCE_CODE_URL));
+fs.writeFileSync(file, html.replaceAll(`href="${gitlab}"`, `href="${process.env.SOURCE_CODE_URL}"`));
 JS
 
 cp -- "${SURGE_SOURCE}/LICENSE" "${PUBLISH_DIR}/SURGE_XT_LICENSE.txt"
 : > "${PUBLISH_DIR}/.nojekyll"
 
 APP_COMMIT="$(git -C "${PROJECT_ROOT}" rev-parse HEAD 2>/dev/null || printf 'local-build')"
+APP_COMMIT="${APP_COMMIT}" node - "${PUBLISH_DIR}" <<'JS'
+const fs = require('node:fs');
+const path = require('node:path');
+const file = path.join(process.argv[2], 'index.html');
+const commit = process.env.APP_COMMIT;
+const version = commit === 'local-build' ? 'dev' : commit.slice(0, 12);
+const title = commit === 'local-build' ? 'Local development build' : commit;
+const html = fs.readFileSync(file, 'utf8');
+const updated = html.replace(/<span id="about-version"[^>]*>[^<]*<\/span>/,
+  `<span id="about-version" title="${title}">${version}</span>`);
+if (updated === html && !html.includes(`title="${title}">${version}</span>`)) {
+  throw new Error('About-version placeholder was not found in index.html');
+}
+fs.writeFileSync(file, updated);
+JS
+
 SURGE_COMMIT="$(git -C "${SURGE_SOURCE}" rev-parse HEAD)"
 EMSCRIPTEN_VERSION="$(em++ --version | head -1)"
 BUILD_TIME="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \

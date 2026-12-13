@@ -84,6 +84,9 @@
             { name: "a_env1_decay", value: -1 },
             { name: "a_env1_sustain", value: 0.8 },
             { name: "a_env1_release", value: -3 },
+            // Exercise the built-in Reverb 2 defaults (short pre-delay and
+            // conservative mix) without overriding their parameter values.
+            { name: "fx13_type", value: 11 },
           ],
         });
         return packSurgeFxp(preset.name, preset.xml);
