@@ -34,10 +34,37 @@ const desktop = await measure();
 assertSameRow(desktop.generate, desktop.saveBrief, 'Desktop Generate/Save brief');
 assertSameRow(desktop.download, desktop.savePreset, 'Desktop Download/Save preset');
 
-await page.setViewportSize({ width: 390, height: 844 });
+await page.setViewportSize({ width: 390, height: 600 });
 const mobile = await measure();
 assertSameRow(mobile.generate, mobile.saveBrief, 'Mobile Generate/Save brief');
 assertSameRow(mobile.download, mobile.savePreset, 'Mobile Download/Save preset');
 
-console.log(JSON.stringify({ desktop: { generate: desktop.generate.height, saveBrief: desktop.saveBrief.height }, mobile: { generate: mobile.generate.height, saveBrief: mobile.saveBrief.height, sameRow: true }, errors: [] }, null, 2));
+await page.click('#settings-button');
+const modalScroll = await page.evaluate(() => {
+  const dialog = document.querySelector('#settings-dialog');
+  const body = dialog.querySelector('.modal-body');
+  const footer = dialog.querySelector('.modal-footer');
+  const rect = dialog.getBoundingClientRect();
+  const footerRect = footer.getBoundingClientRect();
+  body.scrollTop = body.scrollHeight;
+  return {
+    dialogOpen: dialog.open,
+    overflowY: getComputedStyle(body).overflowY,
+    clientHeight: body.clientHeight,
+    scrollHeight: body.scrollHeight,
+    scrollTop: body.scrollTop,
+    dialogTop: rect.top,
+    dialogBottom: rect.bottom,
+    footerBottom: footerRect.bottom,
+    viewportHeight: window.innerHeight,
+  };
+});
+assert.equal(modalScroll.dialogOpen, true);
+assert.equal(modalScroll.overflowY, 'auto');
+assert.ok(modalScroll.scrollHeight > modalScroll.clientHeight, 'Settings body should overflow on mobile');
+assert.ok(modalScroll.scrollTop > 0, 'Settings body should scroll on mobile');
+assert.ok(modalScroll.dialogTop >= 0 && modalScroll.dialogBottom <= modalScroll.viewportHeight, 'Dialog should fit within mobile viewport');
+assert.ok(modalScroll.footerBottom <= modalScroll.dialogBottom + 1, 'Footer should remain inside dialog');
+
+console.log(JSON.stringify({ desktop: { generate: desktop.generate.height, saveBrief: desktop.saveBrief.height }, mobile: { generate: mobile.generate.height, saveBrief: mobile.saveBrief.height, sameRow: true }, modalScroll, errors: [] }, null, 2));
 await browser.close();

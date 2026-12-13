@@ -312,7 +312,7 @@ kbd { display: inline-grid; min-width: 21px; height: 21px; place-items: center; 
 .site-footer > div { display: flex; gap: 10px; }
 .site-footer a { text-decoration: none; transition: color 160ms; }.site-footer a:hover { color: var(--accent); }
 
-.modal { width: min(590px, calc(100% - 32px)); max-height: min(88vh, 850px); margin: auto; padding: 0; overflow: hidden; border: 1px solid #493552; border-radius: 19px; background: #21162c; color: var(--text); box-shadow: 0 35px 100px rgba(0,0,0,.6); }
+.modal { width: min(590px, calc(100% - 32px)); max-height: min(88vh, 850px); max-height: min(calc(100dvh - 32px), 850px); margin: auto; padding: 0; overflow: hidden; border: 1px solid #493552; border-radius: 19px; background: #21162c; color: var(--text); box-shadow: 0 35px 100px rgba(0,0,0,.6); }
 .modal[open] { display: flex; flex-direction: column; animation: modal-in 230ms ease both; }
 .modal::backdrop { background: rgba(8,4,14,.74); backdrop-filter: blur(7px); animation: fade-in 180ms ease both; }
 .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px 25px 19px; border-bottom: 1px solid var(--border-soft); }
@@ -321,7 +321,9 @@ kbd { display: inline-grid; min-width: 21px; height: 21px; place-items: center; 
 .modal-close { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--muted); }
 .modal-close:hover { color: var(--text); background: rgba(255,255,255,.03); }
 .modal-close svg { width: 15px; height: 15px; }
-.modal-body { padding: 22px 25px; overflow-y: auto; }
+.modal-body { flex: 1 1 auto; min-height: 0; padding: 22px 25px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.modal-header, .modal-footer { flex-shrink: 0; }
+.settings-modal form { display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden; }
 .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 25px; border-top: 1px solid var(--border-soft); background: rgba(0,0,0,.08); }
 .modal-footer > span { color: var(--muted-dark); font-size: 8px; }
 .modal-footer .primary-button, .modal-footer .secondary-button { min-height: 39px; }
