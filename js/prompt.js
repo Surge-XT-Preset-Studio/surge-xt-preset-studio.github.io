@@ -6,6 +6,7 @@ export const CURATED_MODELS = [
   { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash · fast & capable" },
   { id: "deepseek/deepseek-chat-v3-0324", label: "DeepSeek V3 · economical" },
   { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B · open model" },
+  { id: "openrouter/free", label: "OpenRouter Free · no credits required (less reliable)" },
   { id: "openrouter/auto", label: "OpenRouter Auto · choose for me" },
 ];
 

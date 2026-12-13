@@ -115,6 +115,7 @@ function toast(message) {
 
 function updateCredentialUi() {
   const configured = Boolean(state.apiKey);
+  $("#api-key-banner").hidden = configured;
   $("#settings-dot").classList.toggle("configured", configured);
   $("#settings-dot").title = configured ? (state.rememberKey ? "API key saved on this device" : "API key added for this tab") : "API key needed";
   $("#key-reminder").classList.toggle("configured", configured);
@@ -630,6 +631,7 @@ function buildExampleMenu() {
 
 // Navigation and dialog controls.
 $("#settings-button").addEventListener("click", () => openSettings());
+$("#banner-settings-button").addEventListener("click", () => openSettings());
 $("#current-model-button").addEventListener("click", () => openSettings());
 $("#add-key-button").addEventListener("click", () => openSettings());
 $("#about-button").addEventListener("click", () => showDialog($("#about-dialog")));

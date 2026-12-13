@@ -9,7 +9,7 @@
     "test": "node --test tests/*.test.js",
     "test:native": "node tests/native-smoke.cjs",
     "test:browser": "node tests/browser-preview.mjs && node tests/app-preview.mjs && node tests/repair-flow.mjs && node tests/settings-storage.mjs && node tests/settings-defaults.mjs && node tests/library.mjs && node tests/layout.mjs",
-    "check": "node --check js/app.js && node --check js/preset.js && node --check js/fxp.js && node --check js/openrouter.js && node --check js/preview-engine.js && node --check js/surge-worklet.js && node --check js/library.js && node --check js/saved-items.js"
+    "check": "node --check js/app.js && node --check js/preset.js && node --check js/fxp.js && node --check js/openrouter.js && node --check js/preview-engine.js && node --check js/surge-worklet.js && node --check js/library.js && node --check js/saved-items.js && node --check js/library-transfer.js"
   },
   "devDependencies": {
     "playwright": "^1.66.0"

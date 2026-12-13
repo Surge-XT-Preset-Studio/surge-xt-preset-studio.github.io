@@ -24,7 +24,7 @@ GitHub Actions and GitLab CI configurations are included to build the Surge prev
 
 ## Generate a preset
 
-1. Open **Settings** and paste your own [OpenRouter API key](https://openrouter.ai/keys). It is saved on this device by default; use the tab-only option or **Clear saved key** if preferred.
+1. Open **Settings** and paste your own [OpenRouter API key](https://openrouter.ai/keys). It is saved on this device by default; use the tab-only option or **Clear saved key** if preferred. If no key is saved, a setup banner explains how to create a free account and try `openrouter/free` without paid credits, while noting that free models may be less capable and more error-prone than paid models.
 2. Choose a suggested model, refresh the live model list, or enter any text-capable OpenRouter model ID. **Claude Sonnet 4.5** is the default; **Use default** restores it after you choose another model.
 3. Describe exactly what you want: instrument family, attack, decay, timbre, movement, stereo character, effects, and playing response. Select an example if you want a starting point.
 4. Optionally select a category and design character. **View prompt** shows the complete system guide and packaged user message before anything is sent.
@@ -108,6 +108,8 @@ If the model returns JSON that fails validation, the error panel offers three re
 - Delete saved items individually
 
 Saved briefs and presets persist in this browser's local storage. They are not uploaded to OpenRouter or any app server. **Clear all settings** also removes both saved collections after confirmation.
+
+Use **Export library** to download a versioned JSON file containing all Saved Sound Briefs and Saved Presets. **Import library** validates and merges that file on another browser or device while preserving existing items and skipping duplicate IDs. The file contains no API key or connection preferences. Imports are capped at 5 MB and use the same parameter validation as newly saved items.
 
 ## Native Surge FXP format
 

@@ -10,6 +10,7 @@ import {
 } from "./saved-items.js";
 import { buildPresetXml, validatePresetXml, safePresetFilename } from "./preset.js";
 import { packSurgeFxp, parseSurgeFxp } from "./fxp.js";
+import { buildLibraryExport, importLibraryItems, MAX_LIBRARY_FILE_BYTES } from "./library-transfer.js";
 
 function suggestedName(text, fallback) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean).slice(0, 6).join(" ");
@@ -259,6 +260,32 @@ export function createLibrary({
     }
   }
 
+  function downloadLibrary() {
+    const exported = buildLibraryExport();
+    const date = new Date().toISOString().slice(0, 10);
+    downloadFile(JSON.stringify(exported, null, 2), `surge-xt-preset-studio-library-${date}.json`, "application/json;charset=utf-8");
+    toast("Saved Sound Briefs and Saved Presets were exported as JSON.");
+  }
+
+  async function importLibraryFile(file) {
+    if (!file) return;
+    if (file.size > MAX_LIBRARY_FILE_BYTES) {
+      toast("That library file is too large. Choose a file under 5 MB.");
+      return;
+    }
+    try {
+      const payload = JSON.parse(await file.text());
+      const result = importLibraryItems(payload);
+      renderLibrary();
+      const skipped = result.skipped ? ` ${result.skipped} duplicate ${result.skipped === 1 ? "item was" : "items were"} skipped.` : "";
+      toast(`Imported ${result.briefsImported} briefs and ${result.presetsImported} presets.${skipped}`);
+    } catch (error) {
+      toast(`Could not import library: ${error.message}`);
+    } finally {
+      $("#library-import-input").value = "";
+    }
+  }
+
   function clearSavedItems() {
     localStorage.removeItem(SAVED_BRIEFS_KEY);
     localStorage.removeItem(SAVED_PRESETS_KEY);
@@ -270,6 +297,9 @@ export function createLibrary({
   $("#brief-library-button").addEventListener("click", () => openLibrary("briefs"));
   $("#preset-library-button").addEventListener("click", () => openLibrary("presets"));
   $("#save-item-form").addEventListener("submit", saveCurrentItem);
+  $("#export-library-button").addEventListener("click", downloadLibrary);
+  $("#import-library-button").addEventListener("click", () => $("#library-import-input").click());
+  $("#library-import-input").addEventListener("change", (event) => void importLibraryFile(event.target.files[0]));
   for (const button of document.querySelectorAll("[data-library-tab]")) {
     button.addEventListener("click", () => {
       state.libraryTab = button.dataset.libraryTab;

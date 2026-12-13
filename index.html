@@ -51,6 +51,18 @@
     </header>
 
     <main class="page-shell">
+      <section class="api-key-banner" id="api-key-banner" aria-label="OpenRouter API key setup" hidden>
+        <div class="api-banner-icon" aria-hidden="true"><svg><use href="#icon-info"/></svg></div>
+        <div class="api-banner-copy">
+          <strong>An OpenRouter API key is required to generate presets.</strong>
+          <p>Create a free OpenRouter account, then create an API key in your dashboard. You can try the <code>openrouter/free</code> model without paid credits, but free models may be less capable and more prone to invalid parameters than higher-quality paid models.</p>
+        </div>
+        <div class="api-banner-actions">
+          <button class="primary-button" id="banner-settings-button" type="button">Set up API key</button>
+          <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">Create a free key <span>↗</span></a>
+        </div>
+      </section>
+
       <section class="hero" aria-labelledby="page-title">
         <div>
           <p class="eyebrow"><span></span> AI SOUND DESIGN · NATIVE FXP EXPORT</p>
@@ -257,7 +269,7 @@
         <div class="library-list" id="library-list-briefs" role="tabpanel" aria-labelledby="briefs-tab"></div>
         <div class="library-list" id="library-list-presets" role="tabpanel" aria-labelledby="presets-tab" hidden></div>
       </div>
-      <div class="modal-footer"><span>Saved locally on this device · delete items individually</span><button class="secondary-button" type="button" data-close-dialog>Done</button></div>
+      <div class="modal-footer"><div class="library-transfer-actions"><button class="secondary-button" id="export-library-button" type="button">Export library</button><button class="secondary-button" id="import-library-button" type="button">Import library</button><input id="library-import-input" type="file" accept="application/json,.json" hidden /></div><button class="secondary-button" type="button" data-close-dialog>Done</button></div>
     </dialog>
 
     <dialog class="modal settings-modal" id="settings-dialog" aria-labelledby="settings-title">

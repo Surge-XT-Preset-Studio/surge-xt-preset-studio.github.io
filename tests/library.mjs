@@ -60,10 +60,25 @@ await savePreset('Beta Saved', 'Useful lead settings');
 await openPresets();
 assert.equal(await row('Alpha Saved').count(), 1);
 assert.equal(await row('Beta Saved').count(), 1);
+const exportEvent = page.waitForEvent('download');
+await page.click('#export-library-button');
+const libraryDownload = await exportEvent;
+const libraryPath = await libraryDownload.path();
+const exportedJson = JSON.parse(readFileSync(libraryPath, 'utf8'));
+assert.equal(exportedJson.soundBriefs.length, 0);
+assert.equal(exportedJson.presets.length, 2);
+await page.evaluate(([briefs, presets]) => {
+  localStorage.removeItem(briefs);
+  localStorage.removeItem(presets);
+}, [briefsKey, presetsKey]);
+await page.setInputFiles('#library-import-input', libraryPath);
+await page.waitForFunction(() => document.querySelectorAll('#library-list-presets .library-item').length === 2);
 await page.click('#library-dialog .modal-close');
 
 await page.reload();
 await openPresets();
+await page.setInputFiles('#library-import-input', libraryPath);
+await page.waitForFunction(() => document.querySelectorAll('#library-list-presets .library-item').length === 2);
 assert.equal(await row('Alpha Saved').count(), 1);
 assert.equal(await row('Beta Saved').count(), 1);
 assert.equal(await row('Alpha Saved').locator('.library-load-button').count(), 0, 'Items should load from the card, not a separate Load button');
